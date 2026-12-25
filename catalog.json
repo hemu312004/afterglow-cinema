@@ -10,7 +10,10 @@
     "poster": "posters/mile-79.jpg",
     "backdrop": "backdrops/mile-79.jpg",
     "clip": "clips/mile-79.mp4",
-    "featured": true
+    "featured": true,
+    "format": "Series concept",
+    "localizations": {},
+    "media_kind": "Original animated motion study"
   },
   {
     "id": "glass-tides",
@@ -23,7 +26,10 @@
     "poster": "posters/glass-tides.jpg",
     "backdrop": "backdrops/glass-tides.jpg",
     "clip": "clips/glass-tides.mp4",
-    "featured": false
+    "featured": false,
+    "format": "Film concept",
+    "localizations": {},
+    "media_kind": "Original animated motion study"
   },
   {
     "id": "dust-observatory",
@@ -36,7 +42,10 @@
     "poster": "posters/dust-observatory.jpg",
     "backdrop": "backdrops/dust-observatory.jpg",
     "clip": "clips/dust-observatory.mp4",
-    "featured": false
+    "featured": false,
+    "format": "Series concept",
+    "localizations": {},
+    "media_kind": "Original animated motion study"
   },
   {
     "id": "orbit-nine",
@@ -49,7 +58,10 @@
     "poster": "posters/orbit-nine.jpg",
     "backdrop": "backdrops/orbit-nine.jpg",
     "clip": "clips/orbit-nine.mp4",
-    "featured": false
+    "featured": false,
+    "format": "Film concept",
+    "localizations": {},
+    "media_kind": "Original animated motion study"
   },
   {
     "id": "harbor-unsaid",
@@ -62,7 +74,10 @@
     "poster": "posters/harbor-unsaid.jpg",
     "backdrop": "backdrops/harbor-unsaid.jpg",
     "clip": "clips/harbor-unsaid.mp4",
-    "featured": false
+    "featured": false,
+    "format": "Series concept",
+    "localizations": {},
+    "media_kind": "Original animated motion study"
   },
   {
     "id": "clockwork-orchard",
@@ -75,7 +90,10 @@
     "poster": "posters/clockwork-orchard.jpg",
     "backdrop": "backdrops/clockwork-orchard.jpg",
     "clip": "clips/clockwork-orchard.mp4",
-    "featured": false
+    "featured": false,
+    "format": "Film concept",
+    "localizations": {},
+    "media_kind": "Original animated motion study"
   },
   {
     "id": "mothlight",
@@ -88,7 +106,10 @@
     "poster": "posters/mothlight.jpg",
     "backdrop": "backdrops/mothlight.jpg",
     "clip": "clips/mothlight.mp4",
-    "featured": false
+    "featured": false,
+    "format": "Series concept",
+    "localizations": {},
+    "media_kind": "Original animated motion study"
   },
   {
     "id": "map-rain",
@@ -101,7 +122,10 @@
     "poster": "posters/map-rain.jpg",
     "backdrop": "backdrops/map-rain.jpg",
     "clip": "clips/map-rain.mp4",
-    "featured": false
+    "featured": false,
+    "format": "Film concept",
+    "localizations": {},
+    "media_kind": "Original animated motion study"
   },
   {
     "id": "violet-snow",
@@ -114,7 +138,10 @@
     "poster": "posters/violet-snow.jpg",
     "backdrop": "backdrops/violet-snow.jpg",
     "clip": "clips/violet-snow.mp4",
-    "featured": false
+    "featured": false,
+    "format": "Series concept",
+    "localizations": {},
+    "media_kind": "Original animated motion study"
   },
   {
     "id": "atlas-silence",
@@ -127,7 +154,10 @@
     "poster": "posters/atlas-silence.jpg",
     "backdrop": "backdrops/atlas-silence.jpg",
     "clip": "clips/atlas-silence.mp4",
-    "featured": false
+    "featured": false,
+    "format": "Film concept",
+    "localizations": {},
+    "media_kind": "Original animated motion study"
   },
   {
     "id": "signal-dawn",
@@ -140,7 +170,10 @@
     "poster": "posters/signal-dawn.jpg",
     "backdrop": "backdrops/signal-dawn.jpg",
     "clip": "clips/signal-dawn.mp4",
-    "featured": false
+    "featured": false,
+    "format": "Series concept",
+    "localizations": {},
+    "media_kind": "Original animated motion study"
   },
   {
     "id": "paper-midnight",
@@ -153,6 +186,261 @@
     "poster": "posters/paper-midnight.jpg",
     "backdrop": "backdrops/paper-midnight.jpg",
     "clip": "clips/paper-midnight.mp4",
-    "featured": false
+    "featured": false,
+    "format": "Film concept",
+    "localizations": {},
+    "media_kind": "Original animated motion study"
+  },
+  {
+    "id": "train-station",
+    "title": "Last Light Express",
+    "genre": "Mystery",
+    "year": 2026,
+    "description": "A dispatch clerk discovers a late-night train that never appears on the timetable.",
+    "tagline": "THE LAST TRAIN IS NEVER LAST.",
+    "duration": 8,
+    "poster": "posters/train-station.jpg",
+    "backdrop": "backdrops/train-station.jpg",
+    "clip": "clips/train-station.mp4",
+    "featured": false,
+    "format": "Series concept",
+    "localizations": {
+      "ja": {
+        "title": "終電の秘密",
+        "description": "駅の係員は時刻表にない深夜列車の秘密を追う。"
+      }
+    },
+    "media_kind": "Silent photographic motion preview"
+  },
+  {
+    "id": "fogline",
+    "title": "The Fogline",
+    "genre": "Thriller",
+    "year": 2026,
+    "description": "A remote mountain village vanishes behind a fog that returns every winter.",
+    "tagline": "WHEN THE MIST RETURNS.",
+    "duration": 8,
+    "poster": "posters/fogline.jpg",
+    "backdrop": "backdrops/fogline.jpg",
+    "clip": "clips/fogline.mp4",
+    "featured": false,
+    "format": "Film concept",
+    "localizations": {
+      "ja": {
+        "title": "霧の境界",
+        "description": "山あいの村は毎年冬に戻る霧の中へ消えていく。"
+      }
+    },
+    "media_kind": "Silent photographic motion preview"
+  },
+  {
+    "id": "ocean-between",
+    "title": "An Ocean Between Us",
+    "genre": "Drama",
+    "year": 2026,
+    "description": "Two sisters search for the meaning of a farewell along a rugged coast.",
+    "tagline": "THE TIDE REMEMBERS.",
+    "duration": 8,
+    "poster": "posters/ocean-between.jpg",
+    "backdrop": "backdrops/ocean-between.jpg",
+    "clip": "clips/ocean-between.mp4",
+    "featured": false,
+    "format": "Film concept",
+    "localizations": {
+      "hi": {
+        "title": "हमारे बीच समंदर",
+        "description": "दो बहनें चट्टानी समुद्र तट पर एक विदाई का अर्थ खोजती हैं।"
+      }
+    },
+    "media_kind": "Silent photographic motion preview"
+  },
+  {
+    "id": "midnight-frequency",
+    "title": "Midnight Frequency",
+    "genre": "Sci-Fi",
+    "year": 2026,
+    "description": "An old radio receives fragments of broadcasts from years yet to come.",
+    "tagline": "LISTEN AFTER MIDNIGHT.",
+    "duration": 8,
+    "poster": "posters/midnight-frequency.jpg",
+    "backdrop": "backdrops/midnight-frequency.jpg",
+    "clip": "clips/midnight-frequency.mp4",
+    "featured": false,
+    "format": "Series concept",
+    "localizations": {
+      "hi": {
+        "title": "आधी रात की तरंग",
+        "description": "एक पुराना रेडियो भविष्य के प्रसारण के टुकड़े सुनाता है।"
+      }
+    },
+    "media_kind": "Silent photographic motion preview"
+  },
+  {
+    "id": "northern-passage",
+    "title": "The Northern Passage",
+    "genre": "Adventure",
+    "year": 2026,
+    "description": "An isolated winter research cabin becomes the starting point of a journey beneath the aurora.",
+    "tagline": "BEYOND THE LAST LIGHT.",
+    "duration": 8,
+    "poster": "posters/northern-passage.jpg",
+    "backdrop": "backdrops/northern-passage.jpg",
+    "clip": "clips/northern-passage.mp4",
+    "featured": false,
+    "format": "Series concept",
+    "localizations": {
+      "ja": {
+        "title": "北の航路",
+        "description": "オーロラの下にある冬の観測小屋から旅が始まる。"
+      }
+    },
+    "media_kind": "Silent photographic motion preview"
+  },
+  {
+    "id": "glass-garden",
+    "title": "The Glass Garden",
+    "genre": "Mystery",
+    "year": 2026,
+    "description": "A conservator discovers a hidden history inside an abandoned botanical garden.",
+    "tagline": "EVERY LEAF KEEPS A SECRET.",
+    "duration": 8,
+    "poster": "posters/glass-garden.jpg",
+    "backdrop": "backdrops/glass-garden.jpg",
+    "clip": "clips/glass-garden.mp4",
+    "featured": false,
+    "format": "Film concept",
+    "localizations": {
+      "hi": {
+        "title": "काँच का बगीचा",
+        "description": "एक संरक्षण विशेषज्ञ को वीरान वनस्पति उद्यान में छिपा इतिहास मिलता है।"
+      }
+    },
+    "media_kind": "Silent photographic motion preview"
+  },
+  {
+    "id": "blue-hour-district",
+    "title": "Blue Hour District",
+    "genre": "Sci-Fi",
+    "year": 2026,
+    "description": "At dusk a futuristic neighborhood begins to remember its residents differently.",
+    "tagline": "THE CITY KNOWS YOUR NAME.",
+    "duration": 8,
+    "poster": "posters/blue-hour-district.jpg",
+    "backdrop": "backdrops/blue-hour-district.jpg",
+    "clip": "clips/blue-hour-district.mp4",
+    "featured": false,
+    "format": "Series concept",
+    "localizations": {
+      "ja": {
+        "title": "青の時間の街",
+        "description": "夕暮れになると未来の街は住民の記憶を変え始める。"
+      }
+    },
+    "media_kind": "Silent photographic motion preview"
+  },
+  {
+    "id": "seventh-door",
+    "title": "The Seventh Door",
+    "genre": "Mystery",
+    "year": 2026,
+    "description": "An archivist finds a passage no map has ever marked under an ancient stone corridor.",
+    "tagline": "NOT EVERY DOOR SHOULD OPEN.",
+    "duration": 8,
+    "poster": "posters/seventh-door.jpg",
+    "backdrop": "backdrops/seventh-door.jpg",
+    "clip": "clips/seventh-door.mp4",
+    "featured": false,
+    "format": "Film concept",
+    "localizations": {
+      "hi": {
+        "title": "सातवाँ दरवाज़ा",
+        "description": "एक अभिलेखपाल को प्राचीन गलियारे में ऐसा रास्ता मिलता है जो किसी नक्शे पर नहीं है।"
+      }
+    },
+    "media_kind": "Silent photographic motion preview"
+  },
+  {
+    "id": "ember-coast",
+    "title": "Ember Coast",
+    "genre": "Adventure",
+    "year": 2026,
+    "description": "A lone cartographer follows a volcanic shoreline before the fading light disappears.",
+    "tagline": "FOLLOW THE LAST EMBER.",
+    "duration": 8,
+    "poster": "posters/ember-coast.jpg",
+    "backdrop": "backdrops/ember-coast.jpg",
+    "clip": "clips/ember-coast.mp4",
+    "featured": false,
+    "format": "Film concept",
+    "localizations": {
+      "ja": {
+        "title": "残り火の海岸",
+        "description": "地図制作者は光が消える前に火山の海岸をたどる。"
+      }
+    },
+    "media_kind": "Silent photographic motion preview"
+  },
+  {
+    "id": "city-of-echoes",
+    "title": "City of Echoes",
+    "genre": "Drama",
+    "year": 2026,
+    "description": "Strangers across a sprawling city share an unexpected connection during one evening.",
+    "tagline": "EVERY CITY HAS A MEMORY.",
+    "duration": 8,
+    "poster": "posters/city-of-echoes.jpg",
+    "backdrop": "backdrops/city-of-echoes.jpg",
+    "clip": "clips/city-of-echoes.mp4",
+    "featured": false,
+    "format": "Series concept",
+    "localizations": {
+      "hi": {
+        "title": "प्रतिध्वनियों का शहर",
+        "description": "एक शाम विशाल शहर के अनजान लोगों के बीच अनपेक्षित रिश्ता बनता है।"
+      }
+    },
+    "media_kind": "Silent photographic motion preview"
+  },
+  {
+    "id": "under-the-ice",
+    "title": "Under the Ice",
+    "genre": "Thriller",
+    "year": 2026,
+    "description": "A glaciologist follows a trail of impossible findings into a turquoise ice cavern.",
+    "tagline": "THE ICE HOLDS THE ANSWER.",
+    "duration": 8,
+    "poster": "posters/under-the-ice.jpg",
+    "backdrop": "backdrops/under-the-ice.jpg",
+    "clip": "clips/under-the-ice.mp4",
+    "featured": false,
+    "format": "Film concept",
+    "localizations": {
+      "ja": {
+        "title": "氷の下",
+        "description": "氷河研究者は青い氷の洞窟で奇妙な発見をたどる。"
+      }
+    },
+    "media_kind": "Silent photographic motion preview"
+  },
+  {
+    "id": "thousand-lanterns",
+    "title": "A Thousand Lanterns",
+    "genre": "Drama",
+    "year": 2026,
+    "description": "A family gathers beneath street lanterns to rediscover a long-forgotten promise.",
+    "tagline": "EVERY LIGHT IS A MEMORY.",
+    "duration": 8,
+    "poster": "posters/thousand-lanterns.jpg",
+    "backdrop": "backdrops/thousand-lanterns.jpg",
+    "clip": "clips/thousand-lanterns.mp4",
+    "featured": false,
+    "format": "Series concept",
+    "localizations": {
+      "hi": {
+        "title": "हज़ार लालटेन",
+        "description": "एक परिवार पुरानी प्रतिज्ञा को याद करने के लिए लालटेन की रोशनी में मिलता है।"
+      }
+    },
+    "media_kind": "Silent photographic motion preview"
   }
 ]

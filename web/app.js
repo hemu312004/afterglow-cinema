@@ -3,18 +3,33 @@
 const $=id=>document.getElementById(id),e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const asset=p=>'/assets/'+String(p).split('/').map(encodeURIComponent).join('/');
 let me=null,mode='browse',genre='',query='',gen=0,detailGen=0,searchTimer=null,currentDetail=null,playing=null,saveChain=Promise.resolve(),lastSaved=-1,playerDone=false,closingPlayer=false,introTimer=null,editingProfile=null,managingProfiles=false;
-const all=new Map();let refs=null;
-function notice(text='',err=false){const n=$('notice');n.hidden=!text;n.textContent=text;n.classList.toggle('error',err);}
+const all=new Map();let refs=null,locale='en',moreSections=[],sectionCount=4,loadObserver=null;const events=[];
+function notice(text='',err=false){const n=$('notice');n.hidden=!text;n.textContent=text;n.classList.toggle('error',err);if(text&&me){events.unshift({profile:me.active_profile,text,time:new Date().toLocaleTimeString()});if(events.length>30)events.pop();renderNotifications();}}
+function renderNotifications(){const list=events.filter(x=>x.profile===me?.active_profile);$('notificationEvents').innerHTML=list.length?list.map(x=>'<div class="notification-item"><strong>'+e(x.text)+'</strong><span>'+e(x.time)+'</span></div>').join(''):'<p>No new activity yet.</p>';$('notificationCount').hidden=!list.length;$('notificationCount').textContent=String(list.length);}
+function wireNotifications(){const el=$('notificationPanel');el.hidden=!el.hidden;$('notificationButton').setAttribute('aria-expanded',String(!el.hidden));if(!el.hidden)renderNotifications();}
+function localized(t){return mode==='languages'&&locale!=='en'&&t.localizations?.[locale]?{...t,...t.localizations[locale]}:t;}
+function languageUI(){const options=[['en','English'],['ja','日本語'],['hi','हिन्दी']];$('languageFilters').hidden=mode!=='languages';$('languageFilters').innerHTML=options.map(([id,label])=>'<button class="chip '+(id===locale?'active':'')+'" data-locale="'+id+'" aria-pressed="'+(id===locale)+'">'+label+'</button>').join('');}
+function loadMoreSections(){
+ if(!moreSections.length)return;const chunk=moreSections.splice(0,3).join('');sectionCount+=3;
+ const box=$('shelves');if(typeof box.insertAdjacentHTML==='function')box.insertAdjacentHTML('beforeend',chunk);else box.innerHTML+=chunk;
+ $('loadMoreWrap').hidden=!moreSections.length;afterRails();
+}
+function renderShelfSections(sections){
+ const valid=sections.filter(Boolean);$('shelves').innerHTML=valid.slice(0,sectionCount).join('')||empty('Nothing to show','Explore the catalog.');
+ moreSections=valid.slice(sectionCount);$('loadMoreWrap').hidden=!moreSections.length;
+ if(typeof IntersectionObserver==='function'&&!loadObserver){loadObserver=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting))loadMoreSections();},{rootMargin:'160px'});loadObserver.observe($('loadMoreWrap'));}
+}
+
 function loginError(text=''){$('loginError').hidden=!text;$('loginError').textContent=text;}
 async function api(path,body){
- const response=await fetch(path,body===undefined?{cache:'no-store',credentials:'same-origin'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',credentials:'same-origin'});
+ const response=await fetch(path,body===undefined?{cache:'no-store',credentials:'same-origin'}:{method:'POST',headers:{'Content-Type':'application/json',...(me?.csrf_token?{'X-CSRF-Token':me.csrf_token}:{})},body:JSON.stringify(body),cache:'no-store',credentials:'same-origin'});
  let data;try{data=await response.json();}catch{throw new Error('Unexpected server response.');}
  if(!response.ok){const error=new Error(data.error?.message||'Local API request failed.');error.status=response.status;error.code=data.error?.code;throw error;}
  return data;
 }
 function active(){return me?.profiles.find(p=>p.id===me.active_profile);}
 function signedOut(){
- gen++;detailGen++;me=null;all.clear();mode='browse';query='';genre='';$('search').value='';$('appScreen').hidden=true;$('loginScreen').hidden=false;currentDetail=null;
+ events.length=0;locale='en';moreSections=[];sectionCount=4;gen++;detailGen++;me=null;all.clear();mode='browse';query='';genre='';$('search').value='';$('appScreen').hidden=true;$('loginScreen').hidden=false;currentDetail=null;
  if($('detailDialog').open)$('detailDialog').close();
  if($('profileDialog').open)$('profileDialog').close();
  if($('introDialog').open)$('introDialog').close();if($('editProfileDialog').open)$('editProfileDialog').close();clearTimeout(introTimer);introTimer=null;editingProfile=null;managingProfiles=false;
@@ -23,7 +38,8 @@ function signedOut(){
 }
 function handleError(err){if(err.status===401){signedOut();loginError(err.message);return;}notice(err.message,true);}
 function setProfiles(){
- const p=active();if(!p)return;
+ const p=active();if(!p)return;if($('adminLink'))$('adminLink').hidden=me.role!=='admin';
+ $('appScreen').classList.toggle('reduce-motion',!!p.reduce_motion);renderNotifications();
  $('profileAvatar').className='avatar header-smile '+p.color;$('profileAvatar').textContent='';$('profileName').textContent=p.name;$('activeProfileLabel').textContent=p.name.toUpperCase();
  $('profileOptions').innerHTML=me.profiles.map(p=>'<button class="profile-option '+(p.id===me.active_profile?'selected':'')+'" data-profile="'+p.id+'"><span class="avatar '+e(p.color)+'">'+e(p.name[0])+'</span>'+e(p.name)+(p.id===me.active_profile?' · Active':'')+'</button>').join('');
 }
@@ -34,7 +50,7 @@ function endIntro(){
 }
 function playIntro(){
  // Original CSS-only silent motion, never imitates a protected sound.
- if(typeof window.matchMedia!=='function'||window.matchMedia('(prefers-reduced-motion: reduce)').matches){showProfileChooser();return;}
+ if(active()?.reduce_motion||typeof window.matchMedia!=='function'||window.matchMedia('(prefers-reduced-motion: reduce)').matches){showProfileChooser();return;}
  $('introDialog').showModal();
  introTimer=setTimeout(endIntro,1300);
 }
@@ -46,6 +62,7 @@ function showProfileChooser(){
  if(!$('profileDialog').open)$('profileDialog').showModal();
 }
 function openProfileEdit(id){
+ if(!me?.guest){window.location.href='/account.html';return;}
  const p=id==='new'?null:me?.profiles.find(x=>x.id===id);if(id!=='new'&&!p)return;
  if(id==='new'&&me.profiles.length>=me.max_profiles)return;
  editingProfile=id;
@@ -64,8 +81,8 @@ function closeProfileEdit(){
 function setMenu(v){$('profileMenu').hidden=!v;$('profileButton').setAttribute('aria-expanded',String(v));}
 function remember(titles){titles.forEach(t=>all.set(t.id,t));}
 function card(t){
- const saved=t.in_watchlist;
- return '<article class="card"><button class="poster-button" type="button" data-open="'+e(t.id)+'" aria-label="Details for '+e(t.title)+'"><img loading="lazy" src="'+e(asset(t.backdrop))+'" alt="Licensed photographic concept illustration for '+e(t.title)+'" width="1200" height="675"><span class="thumbnail-mark">'+(t.year===2026?'2026 · FICTIONAL':'FICTIONAL')+'</span><span class="thumbnail-title">'+e(t.title)+'</span>'+(saved?'<span class="list-badge">✓ SAVED</span>':'')+(t.progress&&t.progress.position_ms>0?'<span class="thumbnail-progress" aria-hidden="true"><span style="width:'+Math.min(100,Math.max(0,t.progress.position_ms/(t.duration*1000)*100))+'%"></span></span>':'')+'<span class="play-overlay" aria-hidden="true">▶</span></button><div class="card-body"><div class="card-title" title="'+e(t.title)+'">'+e(t.title)+'</div><div class="card-meta"><span>'+e(t.genre)+' · '+e(t.year)+'</span><span>8s demo</span></div>'+(t.progress&&t.progress.position_ms>0?'<div class="progressbar" aria-label="'+Math.round(t.progress.position_ms/(t.duration*1000)*100)+'% watched"><span style="width:'+Math.min(100,Math.max(0,t.progress.position_ms/(t.duration*1000)*100))+'%"></span></div>':'')+'<div class="card-actions"><button class="mini play" data-play="'+e(t.id)+'">'+(t.progress&&!t.progress.completed&&t.progress.position_ms>0?'Resume':'▶ Play')+'</button><button class="mini '+(saved?'saved':'')+'" data-save="'+e(t.id)+'" data-enabled="'+(!saved)+'" aria-label="'+(saved?'Remove from My List':'Add to My List')+': '+e(t.title)+'">'+(saved?'✓ Saved':'＋ List')+'</button></div></div></article>';
+ t=localized(t);const saved=t.in_watchlist;
+ return '<article class="card"><button class="poster-button" type="button" data-open="'+e(t.id)+'" aria-label="Details for '+e(t.title)+'"><img loading="lazy" src="'+e(asset(t.backdrop))+'" alt="Licensed photographic concept illustration for '+e(t.title)+'" width="1200" height="675"><span class="thumbnail-mark">'+(t.year===2026?'2026':'PREVIEW')+'</span><span class="thumbnail-title">'+e(t.title)+'</span>'+(saved?'<span class="list-badge">✓ SAVED</span>':'')+(t.progress&&t.progress.position_ms>0?'<span class="thumbnail-progress" aria-hidden="true"><span style="width:'+Math.min(100,Math.max(0,t.progress.position_ms/(t.duration*1000)*100))+'%"></span></span>':'')+'<span class="play-overlay" aria-hidden="true">▶</span></button><div class="card-body"><div class="card-title" title="'+e(t.title)+'">'+e(t.title)+'</div><div class="card-meta"><span>'+e(t.genre)+' · '+e(t.format||'Preview')+'</span><span>Preview</span></div>'+(t.progress&&t.progress.position_ms>0?'<div class="progressbar" aria-label="'+Math.round(t.progress.position_ms/(t.duration*1000)*100)+'% watched"><span style="width:'+Math.min(100,Math.max(0,t.progress.position_ms/(t.duration*1000)*100))+'%"></span></div>':'')+'<div class="card-actions"><button class="mini play" data-play="'+e(t.id)+'">'+(t.progress&&!t.progress.completed&&t.progress.position_ms>0?'Resume':'▶ Play')+'</button><button class="mini '+(saved?'saved':'')+'" data-save="'+e(t.id)+'" data-enabled="'+(!saved)+'" aria-label="'+(saved?'Remove from My List':'Add to My List')+': '+e(t.title)+'">'+(saved?'✓ Saved':'＋ List')+'</button><button class="mini like-mini" data-like="'+e(t.id)+'" data-enabled="'+(!t.liked)+'" aria-label="'+(t.liked?'Remove like':'Like')+': '+e(t.title)+'">'+(t.liked?'♥':'♡')+'</button><button class="mini detail-mini" data-open="'+e(t.id)+'" aria-label="More info for '+e(t.title)+'">⌄</button></div></div></article>';
 }
 function shelf(title,items,layout='rail'){
  if(!items.length)return '';
@@ -99,7 +116,7 @@ function empty(title,body){return '<div class="empty"><h3>'+e(title)+'</h3><p>'+
 function setHero(t){
  if(!t){$('hero').hidden=true;return;}
  $('hero').hidden=false;$('hero').style.backgroundImage='url("'+asset(t.backdrop)+'")';
- $('heroContent').innerHTML='<span class="flag">AFTERGLOW ORIGINAL · FICTIONAL DEMO</span><h1>'+e(t.title)+'</h1><div class="hero-meta"><span>'+e(t.year)+'</span><span class="bullet">·</span><span>'+e(t.genre)+'</span><span class="bullet">·</span><span>'+e(t.duration)+'-second silent study</span></div><p>'+e(t.description)+'</p><div class="hero-buttons"><button class="primary" data-play="'+e(t.id)+'">▶ &nbsp; Play</button><button class="secondary" data-open="'+e(t.id)+'">ⓘ &nbsp; More Info</button><button class="secondary" data-save="'+e(t.id)+'" data-enabled="'+(!t.in_watchlist)+'">'+(t.in_watchlist?'✓ Saved':'＋ My List')+'</button></div>';
+ $('heroContent').innerHTML='<span class="flag">AFTERGLOW ORIGINAL</span><h1>'+e(t.title)+'</h1><div class="hero-meta"><span>'+e(t.year)+'</span><span class="bullet">·</span><span>'+e(t.genre)+'</span><span class="bullet">·</span><span>'+e(t.duration)+'-second silent study</span></div><p>'+e(t.description)+'</p><div class="hero-buttons"><button class="primary" data-play="'+e(t.id)+'">▶ &nbsp; Play</button><button class="secondary" data-open="'+e(t.id)+'">ⓘ &nbsp; More Info</button><button class="secondary" data-save="'+e(t.id)+'" data-enabled="'+(!t.in_watchlist)+'">'+(t.in_watchlist?'✓ Saved':'＋ My List')+'</button></div>';
 }
 function genreChips(genres){
  $('genreFilters').innerHTML=['',...genres].map(g=>'<button class="chip '+(genre===g?'active':'')+'" data-genre="'+e(g)+'" aria-pressed="'+(genre===g)+'">'+e(g||'All genres')+'</button>').join('');
@@ -110,43 +127,53 @@ async function refresh(){
  const n=++gen;
  try{
   const params=new URLSearchParams();if(query)params.set('q',query);if(genre)params.set('genre',genre);
-  const [catalog,library,referenceData,recommendations]=await Promise.all([api('/api/catalog?'+params.toString()),api('/api/library'),api('/api/references'),api('/api/recommendations')]);
-  if(n!==gen||!me)return;refs=referenceData;
+  const [catalog,library,recommendations]=await Promise.all([api('/api/catalog?'+params.toString()),api('/api/library'),api('/api/recommendations')]);
+  if(n!==gen||!me)return;
   remember(catalog.titles);remember(recommendations.titles);remember(library.watchlist);remember(library.continue);remember(library.completed);
-  genreChips(catalog.genres);
+  genreChips(catalog.genres);languageUI();moreSections=[];$('loadMoreWrap').hidden=true;
   $('personalLinks').hidden=!['personal','watchlist','continue'].includes(mode);
   if(mode==='browse'||mode==='collections'){
    const isFiltered=!!query||!!genre||mode==='collections';
    $('collectionLabel').textContent=isFiltered?'Explore original studies':'AFTERGLOW ORIGINALS';
    $('heading').textContent=query?'Search results':genre?genre+' collection':mode==='collections'?'Collections':'Discover';
    $('subheading').textContent=query?catalog.titles.length+' fictional '+(catalog.titles.length===1?'title':'titles')+' matching “'+query+'”':'Fictional concepts · licensed photographic artwork · original silent motion studies.';
-   setHero(null);
-   let body='';
+   setHero(!isFiltered?(catalog.titles.find(t=>t.featured&&t.playable)||catalog.titles.find(t=>t.playable)):null);
    if(!isFiltered){
-    if(library.continue.length)body+=shelf('Continue Watching for '+active().name,library.continue);
-    if(library.watchlist.length)body+=shelf('My List',library.watchlist);
-    if(recommendations.personalized)body+=shelf('From your saved and viewed genres',recommendations.titles);
-    body+=shelf('The Afterglow collection',catalog.titles);
-    body+=shelf('New fictional titles · 2026',catalog.titles.filter(t=>t.year===2026));
-    body+=shelf('Sci-Fi & Mystery',catalog.titles.filter(t=>['Sci-Fi','Mystery'].includes(t.genre)));
-    body+=shelf('Drama & Adventure',catalog.titles.filter(t=>['Drama','Adventure'].includes(t.genre)));
-   }else body+=shelf(query?'Matching stories':genre?genre:'All original titles',catalog.titles,'grid');
-   $('shelves').innerHTML=body||empty('No matching titles','Try another search term or genre.');
+    const t=catalog.titles;
+    const sections=[
+     
+     shelf('Continue Watching for '+active().name,library.continue),
+     shelf('My List',library.watchlist),
+     shelf('From your saved and viewed genres',recommendations.personalized?recommendations.titles:[]),
+     shelf('The Afterglow collection',t.filter(x=>x.media_kind==='Original animated motion study')),
+     shelf('New photographic previews',t.filter(x=>x.media_kind==='Silent photographic motion preview')),
+     shelf('Series concepts',t.filter(x=>x.kind==='series')),
+     shelf('Film concepts',t.filter(x=>x.kind==='movie')),
+     shelf('Thriller & Mystery',t.filter(x=>['Thriller','Mystery'].includes(x.genre))),
+     shelf('Science Fiction',t.filter(x=>x.genre==='Sci-Fi')),
+     shelf('Drama',t.filter(x=>x.genre==='Drama')),
+     shelf('Adventure',t.filter(x=>x.genre==='Adventure')),
+     shelf('Japanese metadata · 日本語',t.filter(x=>x.localizations?.ja)),
+     shelf('Hindi metadata · हिन्दी',t.filter(x=>x.localizations?.hi))];
+    renderShelfSections(sections);
+   }else $('shelves').innerHTML=shelf(query?'Matching stories':genre?genre:'All preview concepts',catalog.titles,'grid')||empty('No matching titles','Try another search term or genre.');
   }else if(['shows','movies','new','languages','personal'].includes(mode)){
    setHero(null);$('genreFilters').hidden=true;
    $('collectionLabel').textContent='PORTFOLIO DEMO';
    let result='',heading='',subtitle='';
    if(mode==='shows'||mode==='movies'){
-    heading=mode==='shows'?'Shows':'Movies';subtitle='Real title references from an official dated chart. No copyrighted media is supplied.';
-    result=referenceRail(mode==='shows'?'Show':'Movie');
+    const isShows=mode==='shows',name=isShows?'Series concept':'Film concept',items=catalog.titles.filter(t=>isShows?t.kind==='series'||t.kind==='episode':t.kind==='movie');
+    heading=isShows?'Shows':'Movies';subtitle='Explore '+(isShows?'series':'film')+' concepts through original silent previews.';
+    result=shelf(isShows?'Series concepts':'Film concepts',items)+shelf('Thriller & Mystery',items.filter(t=>['Thriller','Mystery'].includes(t.genre)))+shelf('Drama & Adventure',items.filter(t=>['Drama','Adventure'].includes(t.genre)))+shelf('Sci-Fi',items.filter(t=>t.genre==='Sci-Fi'));
    }else if(mode==='new'){
-    heading='New & Popular';subtitle='Recent fictional visual studies and separate dated official chart references.';
-    result=shelf('New original fictional titles · 2026',catalog.titles.filter(t=>t.year===2026))+referenceRail('Movie')+referenceRail('Show');
+    heading='New & Noteworthy';subtitle='Recently created original preview concepts.';
+    result=shelf('2026 preview concepts',catalog.titles.filter(t=>t.year===2026))+shelf('New motion previews',catalog.titles.filter(t=>t.media_kind==='Silent photographic motion preview'));
    }else if(mode==='languages'){
-    heading='Browse by Languages';subtitle='English catalog text · all original demo clips are intentionally silent. No other audio tracks or subtitle claims.';
-    result=shelf('English metadata · original silent studies',catalog.titles);
+    heading='Browse by Languages';subtitle='Choose catalog text. Preview clips are silent.';
+    const items=catalog.titles.filter(t=>locale==='en'||!!t.localizations?.[locale]);
+    result=shelf(locale==='ja'?'日本語の作品情報':locale==='hi'?'हिन्दी में शीर्षक और विवरण':'English metadata',items)+shelf('Series concepts',items.filter(t=>t.kind==='series'||t.kind==='episode'))+shelf('Film concepts',items.filter(t=>t.kind==='movie'));
    }else{
-    heading='My Netflix';subtitle='Your fictional profile’s activity in this unofficial portfolio demo.';
+    heading='My Library';subtitle='Your viewing activity.';
     result=shelf('My List',library.watchlist)+shelf('Continue Watching',library.continue)+shelf('Completed studies',library.completed);
    }
    $('heading').textContent=heading;$('subheading').textContent=subtitle;
@@ -165,7 +192,7 @@ async function refresh(){
  }catch(err){if(n===gen)handleError(err);}
 }
 function selectMode(next){
- mode=next;if(mode!=='browse'){query='';genre='';$('search').value='';}
+ mode=next;sectionCount=4;moreSections=[];locale='en';if(mode!=='browse'){query='';genre='';$('search').value='';}
  document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
  refresh();
 }
@@ -174,10 +201,16 @@ async function openDetail(id){
  try{
   const t=await api('/api/titles/'+encodeURIComponent(id));
   if(n!==detailGen||!me)return;
-  all.set(t.id,t);currentDetail=t.id;
-  $('detailBody').innerHTML='<div class="detail-art" style="background-image:url(&quot;'+e(asset(t.backdrop))+'&quot;)"><h2>'+e(t.title)+'</h2></div><div class="detail-info"><div class="tagline">'+e(t.tagline)+'</div><div class="hero-meta"><span>'+e(t.genre)+'</span><span class="bullet">·</span><span>'+e(t.year)+'</span><span>'+e(t.duration)+'s original silent study</span></div><div class="description">'+e(t.description)+'</div><div class="hero-buttons"><button class="primary" data-play="'+e(t.id)+'">▶ '+(t.progress&&!t.progress.completed&&t.progress.position_ms>0?'Resume clip':'Play clip')+'</button><button class="secondary" data-save="'+e(t.id)+'" data-enabled="'+(!t.in_watchlist)+'">'+(t.in_watchlist?'✓ Remove from My List':'＋ Add to My List')+'</button></div><p class="muted">Original fictional concept. The licensed stock photograph illustrates the mood; the playable silent motion study is separate. No feature-length film.</p></div>';
+  all.set(t.id,t);currentDetail=t.id;const item=localized(t);
+  const progress=t.progress?.position_ms||0;
+  const episodeMarkup=(t.seasons||[]).map(season=>'<section class="episode-season"><h3>Season '+e(season.number)+' · '+e(season.title)+'</h3>'+season.episodes.map(ep=>'<button class="episode-card secondary" data-play="'+e(ep.id)+'"><img alt="" src="'+e(asset(ep.backdrop))+'"><span>'+e(ep.number)+'. '+e(ep.title)+'</span><span>▶ '+e(ep.duration)+'s</span></button>').join('')+'</section>').join('');
+  const related=[...all.values()].filter(x=>x.id!==t.id&&x.genre===t.genre).slice(0,6);
+  $('detailBody').innerHTML='<div class="detail-art rich-detail" style="background-image:url(&quot;'+e(asset(t.backdrop))+'&quot;)"><div class="detail-art-content"><h2>'+e(item.title)+'</h2><div class="hero-buttons"><button class="primary" data-play="'+e(t.id)+'">▶ '+(t.progress&&!t.progress.completed&&progress>0?'Resume clip':'Play clip')+'</button><button class="secondary" data-save="'+e(t.id)+'" data-enabled="'+(!t.in_watchlist)+'">'+(t.in_watchlist?'✓ My List':'＋ My List')+'</button><button class="secondary like-action" data-like="'+e(t.id)+'" data-enabled="'+(!t.liked)+'">'+(t.liked?'♥ Liked':'♡ Like')+'</button></div>'+(progress?'<div class="progressbar" aria-label="Playback progress"><span style="width:'+Math.min(100,progress/(t.duration*1000)*100)+'%"></span></div>':'')+'</div></div><div class="detail-info"><div class="detail-columns"><div><div class="hero-meta"><span>'+e(t.year)+'</span><span>'+e(t.duration)+'s silent preview</span></div><p class="description">'+e(item.description)+'</p></div><div class="detail-facts"><p><strong>Genre:</strong> '+e(t.genre)+'</p><p><strong>Format:</strong> '+e(t.format||'Preview concept')+'</p><p><strong>Media:</strong> '+e(t.media_kind||'Original silent study')+'</p></div></div>'+episodeMarkup+shelf('More like this',related,'grid')+'<p class="muted">Concept artwork and original preview; no feature-length film or episode.</p></div>';
   if(!$('detailDialog').open)$('detailDialog').showModal();
  }catch(err){handleError(err);}
+}
+async function toggleLike(id,enabled){
+ try{const t=await api('/api/like',{title_id:id,enabled,profile_id:me.active_profile});all.set(id,t);notice(enabled?'Liked '+t.title+'.':'Removed like for '+t.title+'.');await refresh();if(currentDetail===id&&$('detailDialog').open)await openDetail(id);}catch(err){handleError(err);}
 }
 async function toggleSaved(id,enabled){
  if(!me)return;
@@ -185,6 +218,7 @@ async function toggleSaved(id,enabled){
  catch(err){handleError(err);}
 }
 const video=$('player');
+const controls=window.AfterglowPlayer?.mount(video,{onEpisodeChange:async ep=>{await play(ep.id);},onAutoplayChange:async enabled=>{try{me=await api('/api/settings',{profile_id:me.active_profile,reduce_motion:!!active()?.reduce_motion,autoplay_next:enabled});}catch(err){handleError(err);}}});
 function queueProgress(force=false,completed=false){
  if(!playing||!Number.isFinite(video.currentTime)||!playing.ready)return Promise.resolve();
  const p=playing,position=Math.min(p.duration*1000,Math.max(0,Math.round(video.currentTime*1000)));
@@ -210,7 +244,11 @@ async function play(id){
  if(closingPlayer)return;
  try{
   if(playing)await closePlayer();
-  const t=await api('/api/titles/'+encodeURIComponent(id));if(!me)return;
+  let t=await api('/api/titles/'+encodeURIComponent(id));if(!me)return;
+  if(t.kind==='series'){if(!t.play_title_id)throw new Error('No episodes available');t=await api('/api/titles/'+encodeURIComponent(t.play_title_id));}
+  const series=t.series_id?await api('/api/series/'+encodeURIComponent(t.series_id)):null;
+  const episodes=(series?.seasons||[]).flatMap(season=>season.episodes.map(ep=>({id:ep.title_id||ep.id,title:ep.title})));
+  controls?.setContext({title:series?.title||t.title,episode:t.series_id?{id:t.id,title:t.title}:null,episodes,autoplay:!!active()?.autoplay_next,hasAudio:false,descriptionTracks:(t.subtitles||[]).map(track=>({...track,src:asset(track.src)}))});
   if($('detailDialog').open)$('detailDialog').close();
   playing={id:t.id,duration:t.duration,profile_id:me.active_profile,resume:t.progress&&!t.progress.completed?t.progress.position_ms/1000:0,ready:false};
   lastSaved=-1;playerDone=false;
@@ -234,21 +272,24 @@ document.addEventListener('click',ev=>{
  if(b.dataset.open)openDetail(b.dataset.open);
  else if(b.dataset.reference)openReference(b.dataset.reference);
  else if(b.dataset.play)play(b.dataset.play);
+ else if(b.dataset.like){b.disabled=true;toggleLike(b.dataset.like,b.dataset.enabled==='true').finally(()=>{b.disabled=false;});}
  else if(b.dataset.save){b.disabled=true;toggleSaved(b.dataset.save,b.dataset.enabled==='true').finally(()=>{b.disabled=false;});}
  else if(b.dataset.mode)selectMode(b.dataset.mode);
- else if(b.dataset.scroll){const shell=b.closest('.rail-shell'),rail=shell?.querySelector('.rail');if(rail){rail.scrollBy({left:(b.dataset.scroll==='right'?1:-1)*Math.max(1,rail.clientWidth*.78),behavior:'smooth'});afterRails();}}
- else if(b.dataset.genre!==undefined){genre=b.dataset.genre;refresh();}
+ else if(b.dataset.scroll){const shell=b.closest('.rail-shell'),rail=shell?.querySelector('.rail');if(rail){rail.scrollBy({left:(b.dataset.scroll==='right'?1:-1)*Math.max(1,rail.clientWidth*.78),behavior:active()?.reduce_motion?'auto':'smooth'});afterRails();}}
+ else if(b.dataset.locale){locale=b.dataset.locale;refresh();}
+ else if(b.dataset.genre!==undefined){genre=b.dataset.genre;sectionCount=4;refresh();}
  else if(b.dataset.addProfile)openProfileEdit("new");
  else if(b.dataset.editProfile)openProfileEdit(Number(b.dataset.editProfile));
  else if(b.dataset.profile){managingProfiles=false;setMenu(false);if($('profileDialog').open)$('profileDialog').close();(async()=>{try{if(playing)await closePlayer();const oldId=me.active_profile;me=await api('/api/profiles/select',{profile_id:Number(b.dataset.profile)});all.clear();setProfiles();if(oldId!==me.active_profile)notice('Switched to '+active().name+' profile.');await refresh();}catch(err){handleError(err);}})();}
 });
+$('notificationButton').addEventListener('click',wireNotifications);$('loadMore').addEventListener('click',loadMoreSections);
 $('profileButton').addEventListener('click',()=>setMenu($('profileMenu').hidden));
 $('chooseProfiles').addEventListener('click',()=>{managingProfiles=false;setMenu(false);showProfileChooser();});
 $('manageProfiles').addEventListener('click',()=>{managingProfiles=!managingProfiles;showProfileChooser();});
 $('cancelProfiles').addEventListener('click',()=>{if($('profileDialog').open)$('profileDialog').close();});
 $('editProfileForm').addEventListener('submit',async ev=>{
  ev.preventDefault();if(editingProfile===null)return;
- try{const fields={name:$('editProfileName').value,color:$('editProfileColor').value};const adding=editingProfile==='new';me=adding?await api('/api/profiles/create',fields):await api('/api/profiles/update',{profile_id:editingProfile,...fields});setProfiles();notice(adding?'Fictional profile created.':'Fictional profile updated.');closeProfileEdit();refresh();}
+ try{const fields={name:$('editProfileName').value,color:$('editProfileColor').value};const adding=editingProfile==='new';me=adding?await api('/api/profiles/create',fields):await api('/api/profiles/update',{profile_id:editingProfile,...fields});setProfiles();notice(adding?'Profile created.':'Profile updated.');closeProfileEdit();refresh();}
  catch(err){$('editProfileError').textContent=err.message;$('editProfileError').hidden=false;}
 });
 $('cancelProfileEdit').addEventListener('click',closeProfileEdit);
@@ -260,13 +301,27 @@ if(typeof window.addEventListener==='function'){
  window.addEventListener('scroll',()=>{$('top').classList.toggle('scrolled',window.scrollY>30);},{passive:true});
 }
 
-$('logout').addEventListener('click',async()=>{try{if(playing)await closePlayer();await api('/api/logout',{});setMenu(false);signedOut();loginError('Demo session ended. Sign in to create a new isolated workspace.');}catch(err){handleError(err);}});
+let confirmMode='';
+function closeSettings(){if($('settingsDialog').open)$('settingsDialog').close();}
+$('openSettings').addEventListener('click',()=>{setMenu(false);$('settingsAlias').textContent='Current profile: '+active().name;$('reduceAnimations').checked=!!active().reduce_motion;$('settingsDialog').showModal();});
+$('settingsClose').addEventListener('click',closeSettings);
+$('settingsEdit').addEventListener('click',()=>{closeSettings();managingProfiles=true;openProfileEdit(active().id);});
+$('reduceAnimations').addEventListener('change',async()=>{try{me=await api('/api/settings',{profile_id:me.active_profile,reduce_motion:$('reduceAnimations').checked});setProfiles();}catch(err){handleError(err);}});
+function askConfirm(mode,title,text){confirmMode=mode;closeSettings();setMenu(false);$('confirmTitle').textContent=title;$('confirmText').textContent=text;$('confirmDialog').showModal();}
+$('clearHistory').addEventListener('click',()=>askConfirm('history','Clear watch history?','This removes only playback progress for the active fictional profile; saved titles remain.'));
+$('logout').addEventListener('click',async()=>{
+  if(me?.guest){askConfirm('reset','End guest session?','The temporary guest workspace will be removed.');return;}
+  setMenu(false);try{if(playing)await closePlayer();await api('/api/logout',{});signedOut();loginError('Signed out. Your account history is saved.');}catch(err){handleError(err);}
+});
+$('confirmCancel').addEventListener('click',()=>{confirmMode='';$('confirmDialog').close();});
+$('confirmApply').addEventListener('click',async()=>{const m=confirmMode;confirmMode='';$('confirmDialog').close();try{if(playing)await closePlayer();if(m==='history'){await api('/api/history/clear',{profile_id:me.active_profile});notice('Current profile watch history cleared.');await refresh();}else if(m==='reset'){await api('/api/logout',{});signedOut();loginError('Signed out. You can sign in again or explore as a guest.');}}catch(err){handleError(err);}});
+
 $('search').addEventListener('input',()=>{query=$('search').value.trim();mode='browse';genre='';document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.mode==='browse'));clearTimeout(searchTimer);searchTimer=setTimeout(refresh,160);});
 $('login').addEventListener('submit',async ev=>{
  ev.preventDefault();loginError('');const btn=$('login').querySelector('button');btn.disabled=true;btn.textContent='Starting isolated session…';
- try{me=await api('/api/login',{username:$('username').value,password:$('password').value});showApp(true);}
+ try{me=await api('/api/guest',{});showApp(true);}
  catch(err){loginError(err.message);}finally{btn.disabled=false;btn.textContent='Enter screening room →';}
 });
 function showApp(firstLogin=false){$('loginScreen').hidden=true;$('appScreen').hidden=false;setProfiles();setMenu(false);notice('');selectMode('browse');if(firstLogin)playIntro();}
-(async()=>{try{me=await api('/api/me');showApp();}catch(err){if(err.status!==401)loginError('Local API unavailable. Run python server.py, then refresh.');}})();
+(async()=>{try{me=await api('/api/me');showApp();}catch(err){if(err.status!==401)loginError('Local API unavailable. Run python master_server.py, then refresh.');}})();
 })();

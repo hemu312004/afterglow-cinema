@@ -1,11 +1,11 @@
 @echo off
 cd /d "%~dp0"
-echo Netflix Clone - unofficial portfolio demo; original silent studies only
-echo Open http://127.0.0.1:8766 after server starts. Press Ctrl+C to stop.
+echo Afterglow Cinema - local streaming platform
+echo Open http://127.0.0.1:8766 when the server starts.
 where py >nul 2>&1
 if %errorlevel% EQU 0 (
-  py -3 server.py
+  py -3 master_server.py
 ) else (
-  python server.py
+  python master_server.py
 )
 pause

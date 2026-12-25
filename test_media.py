@@ -7,9 +7,9 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 @unittest.skipUnless(shutil.which("ffprobe") and shutil.which("ffmpeg"),"FFmpeg/FFprobe required for independent media decoding")
 class Media(unittest.TestCase):
-    def test_all_twelve_original_clips_are_video_only_decodable(self):
+    def test_all_twenty_four_original_clips_are_video_only_decodable(self):
         catalog=json.loads((ROOT/"catalog.json").read_text())
-        self.assertEqual(len(catalog),12)
+        self.assertEqual(len(catalog),24)
         for t in catalog:
             with self.subTest(t=t["id"]):
                 clip=ROOT/"web"/"assets"/t["clip"]
@@ -20,9 +20,9 @@ class Media(unittest.TestCase):
                 self.assertEqual(len(streams),1)
                 self.assertEqual(streams[0]["codec_type"],"video")
                 self.assertEqual(streams[0]["codec_name"],"h264")
-                self.assertEqual((streams[0]["width"],streams[0]["height"]),(640,360))
+                self.assertEqual((streams[0]["width"],streams[0]["height"]),(854,480) if t["media_kind"]=="Silent photographic motion preview" else (640,360))
                 self.assertEqual(float(info["format"]["duration"]),8.0)
-                self.assertEqual(int(streams[0]["nb_frames"]),96)
+                self.assertEqual(int(streams[0]["nb_frames"]),192 if t["media_kind"]=="Silent photographic motion preview" else 96)
                 result=subprocess.run(["ffmpeg","-v","error","-i",str(clip),"-map","0:v:0","-f","null","-"],capture_output=True)
                 self.assertEqual(result.returncode,0,result.stderr.decode())
                 self.assertEqual(result.stderr,b"")

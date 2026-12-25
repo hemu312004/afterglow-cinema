@@ -1,4 +1,4 @@
-name: Afterglow local checks
+name: Afterglow regression suite
 on:
   push:
   pull_request:
@@ -15,9 +15,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Backend and frontend contract
+      - name: Local image processing and media tools
+        run: |
+          python -m pip install -r requirements.txt
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: JavaScript syntax
         run: |
           node --check web/app.js
-          python -m unittest -v test_cinema.py test_frontend_contract.py
-      - name: Original clip metadata and decoding (skips when FFmpeg unavailable)
-        run: python -m unittest -v test_media.py
+          node --check web/player.js
+          for f in web/studio-api.js web/account.js web/admin.js; do node --input-type=module --check < "$f"; done
+      - name: Accounts, catalog, HTTP, media regression
+        run: |
+          python -m unittest -v test_accounts test_master_http test_media
+          python -m unittest discover -s tests -v
