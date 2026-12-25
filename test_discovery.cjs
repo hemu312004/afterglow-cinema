@@ -1,6 +1,9 @@
 const assert=require('node:assert/strict'),D=require('./discovery.js'),catalog=require('./catalog.json');
 const N=1700000000;
 assert.equal(catalog.length,24);
+assert.equal(D.filter(catalog,{q:"Atals",sort:"relevance"})[0].id,"atlas-silence");
+assert.equal(D.distance("Atals","Atlas"),1);
+assert.ok(D.filter(catalog,{q:"observatroy"}).some(t=>t.id==="dust-observatory"));
 assert.equal(D.filter(catalog,{q:'Last Light Expres',sort:'relevance'})[0].id,'train-station');
 assert.equal(D.filter(catalog,{q:'終電の秘密'})[0].id,'train-station');
 assert.ok(D.filter(catalog,{year:2024}).every(t=>t.year===2024));
