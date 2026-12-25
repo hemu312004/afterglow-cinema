@@ -159,3 +159,33 @@
 #appScreen .header .brand{letter-spacing:-.5px;color:#f36c50} .chooser-brand,.login-form .brand{color:#f36c50}
 
 #appScreen .card:hover .poster-button,#appScreen .card:focus-within .poster-button{filter:brightness(1.05)}
+/* Advanced discovery module: responsive, low-motion, keyboard accessible. */
+#appScreen .hero:not([hidden]){min-height:clamp(420px,39vw,640px);height:auto;background-size:cover;background-position:center;display:flex}
+#appScreen .hero:not([hidden]) .hero-inner{padding-top:clamp(130px,12vw,200px);padding-bottom:65px}
+#appScreen .hero:not([hidden])+.content{margin:0;background:#141414;padding-top:25px;max-width:none}
+.feature-controls{display:flex;align-items:center;gap:9px;margin-top:18px}.feature-controls button{border:1px solid #a9a9a9;background:#141414a8;border-radius:50%;height:38px;width:38px;font-size:22px;line-height:1;display:grid;place-items:center}.feature-controls span{color:#ddd;font-size:12px}
+.search-wrap{position:relative;flex-shrink:0}.suggestion-panel{position:absolute;right:0;top:110%;width:min(320px,85vw);background:#1b1b1b;color:#eee;border:1px solid #666;border-radius:8px;box-shadow:0 10px 28px #0008;padding:9px;z-index:30;max-height:55vh;overflow:auto}.suggestion-panel[hidden]{display:none}.suggestion-panel h4{margin:6px 8px;color:#aaa;font-size:12px}.suggestion-panel button{display:block;width:100%;text-align:left;border:0;background:none;color:white;padding:10px 8px;border-radius:5px}.suggestion-panel button:hover,.suggestion-panel button:focus-visible{background:#363636}.suggestion-panel .clear-search{font-size:12px;color:#cacaca;text-decoration:underline;text-underline-offset:3px}
+.filter-toggle{border:1px solid #777;border-radius:20px;padding:8px 13px;color:#eee;background:#161616;font-size:12px;white-space:nowrap}.filter-toggle:hover{background:#303030}
+.advanced-filters{display:flex;flex-wrap:wrap;gap:13px;margin:0 3.1vw 20px;padding:18px;background:#1d1d1d;border-radius:12px;border:1px solid #484848;align-items:end}.advanced-filters[hidden]{display:none}.advanced-filters label,.settings-rows label{display:grid;gap:6px;font-size:13px;color:#ccc}.advanced-filters select,.settings-rows select{color:#fff;background:#343434;border:1px solid #777;border-radius:5px;padding:9px;min-width:98px}.settings-rows label:has(input){display:flex;gap:10px}.advanced-filters .chip{min-height:36px}
+.hover-preview{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .18s;pointer-events:none;z-index:1;border-radius:inherit}.hover-preview.ready{opacity:1}.poster-button::after{z-index:1}.thumbnail-mark,.thumbnail-title,.list-badge{z-index:2}.preview-unavailable .thumbnail-mark{background:#b77718}
+.skeleton-shelf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 3.1vw 15px}.skeleton-shelf div{border-radius:12px;aspect-ratio:16/9;background:linear-gradient(100deg,#282828 35%,#414141 50%,#282828 65%);background-size:200% 100%;animation:shimmer 1.2s linear infinite}.loading-label,.retry-discovery{margin-left:3.1vw}@keyframes shimmer{to{background-position:-160% 0}}
+@media(prefers-reduced-motion:reduce){.skeleton-shelf div,.hover-preview{animation:none;transition:none}}#appScreen.reduce-motion .skeleton-shelf div{animation:none}
+@media(max-width:850px){#appScreen .hero:not([hidden]){min-height:460px}.filter-toggle{padding:6px 9px}.advanced-filters label{min-width:42%}}
+@media(max-width:700px){#appScreen .hero:not([hidden]) .hero-inner{padding-top:140px;padding-bottom:35px}.feature-controls button{width:30px;height:30px;font-size:18px}.suggestion-panel{right:-60px}.filter-toggle{font-size:11px}#appScreen .header-actions{gap:5px}.advanced-filters{padding:12px;gap:10px}.skeleton-shelf{grid-template-columns:repeat(2,1fr)}}
+
+.shelf-reason{margin:0 3.1vw 11px;color:#aaa;font-size:12px}
+
+/* Final responsive audit safeguards. */
+#appScreen .header nav{min-width:0}#appScreen .header .brand,#appScreen .header-actions{flex-shrink:0}
+#appScreen .header .brand{white-space:nowrap}
+.footer-reference{background:none;border:0;color:#bbb;text-decoration:underline;font-size:12px;padding:6px}
+@media(max-width:1024px){#appScreen .header-actions{min-width:0}#appScreen .header nav{overflow-x:auto;min-width:0;max-width:100%}}
+@media(max-width:700px){#appScreen .header .brand{font-size:13px;letter-spacing:-.15px}#appScreen .header .brand small{font-size:7px}#appScreen .header .profile-btn #profileName{display:none}#appScreen .header-actions{gap:5px;margin-left:auto}#appScreen .header .search-label{padding:6px}#appScreen .header .search-label:focus-within input{width:75px}.filter-toggle{padding:6px}.notification-btn{padding:3px}.header-smile{width:32px;height:32px}.header-smile::before{left:8px;top:10px;box-shadow:11px 0 white}.header-smile::after{left:8px;top:15px;width:16px;height:9px}.profile-dialog{max-width:calc(100vw - 20px)}}
+@media(max-width:420px){#appScreen .header .brand{max-width:135px;white-space:normal}#appScreen .header .brand small{white-space:nowrap}#appScreen .header .search-wrap:focus-within{position:absolute;right:8px;top:7px;background:#111;padding:0 6px;z-index:21}#appScreen .header .search-label:focus-within input{width:180px}#appScreen .header .header-actions{gap:4px}.chooser-content{padding-left:12px;padding-right:12px}#appScreen .content .catalog-head h2{font-size:25px}}
+/* Actual six-width audit fix: aspect-ratio min-height must never widen the mobile detail modal. */
+.detail-dialog #detailBody,.detail-dialog .detail-art.rich-detail,.detail-dialog .detail-art-content,.detail-dialog .detail-info{width:100%;max-width:100%;min-width:0}
+.detail-dialog .detail-art.rich-detail{width:100%;aspect-ratio:16/9;min-height:0}
+.detail-dialog .hero-buttons{display:flex;flex-wrap:wrap;gap:9px;max-width:100%;min-width:0}
+.detail-dialog .hero-buttons .primary,.detail-dialog .hero-buttons .secondary{max-width:100%;min-width:0;white-space:normal}
+@media(max-width:700px){.detail-dialog .detail-art.rich-detail{aspect-ratio:auto;min-height:240px;height:auto}.detail-dialog .detail-art-content{padding:15px}.detail-dialog .hero-buttons{gap:7px}.detail-dialog .detail-info{padding:15px}}
+@media(max-width:420px){.detail-dialog .detail-info .poster-grid{grid-template-columns:minmax(0,1fr);margin:0}.detail-dialog .detail-info .card-actions{flex-wrap:wrap}.detail-dialog .detail-info .card-body{padding:10px}.detail-dialog .rich-detail h2{font-size:clamp(23px,7vw,30px)}}

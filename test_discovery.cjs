@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict'),D=require('./discovery.js'),catalog=require('./catalog.json');
+const N=1700000000;
+assert.equal(catalog.length,24);
+assert.equal(D.filter(catalog,{q:'Last Light Expres',sort:'relevance'})[0].id,'train-station');
+assert.equal(D.filter(catalog,{q:'終電の秘密'})[0].id,'train-station');
+assert.ok(D.filter(catalog,{year:2024}).every(t=>t.year===2024));
+assert.ok(D.filter(catalog,{genre:'Mystery',language:'ja'}).every(t=>t.genre==='Mystery'&&t.localizations.ja));
+assert.equal(D.filter(catalog,{max_duration:7}).length,0);assert.equal(D.filter(catalog,{min_duration:8,max_duration:8}).length,24);
+assert.equal(D.filter(catalog,{sort:'oldest'})[0].year,2024);
+assert.equal(D.filter(catalog,{sort:'popular'},{'train-station':3})[0].id,'train-station');
+assert.equal(D.tr('te','home'),'హోమ్');assert.equal(D.tr('ja','search'),'作品を検索');assert.equal(D.tr('hi','settings'),'सेटिंग्स');
+const none=D.rank(catalog,{},N);assert.equal(none.trending_today.length,0);assert.equal(none.top10.length,0);assert.equal(none.coming_soon.length,0);assert.equal(none.leaving_soon.length,0);
+const act={saved:{'train-station':true},likes:{'train-station':true},progress:{'train-station':{position_ms:1000}},events:[{id:'train-station',at:N-60},{id:'mile-79',at:N-200000}]};
+const rank=D.rank(catalog,act,N);assert.equal(rank.trending_today[0].id,'train-station');assert.equal(rank.trending_week.length,2);assert.equal(rank.top10[0].recommendation_score,5);assert.ok(rank.because_watched.every(x=>x.genre==='Mystery'&&x.id!=='train-station'));
+const future={...catalog[0],id:'scheduled',available_from:N+3600,available_until:null},leaving={...catalog[1],id:'leaving',available_until:N+1800};const scheduled=D.rank([...catalog,future,leaving],{},N);assert.equal(scheduled.coming_soon[0].id,'scheduled');assert.equal(scheduled.coming_soon[0].playable,false);assert.equal(scheduled.coming_soon[0].clip,null);assert.equal(scheduled.leaving_soon[0].id,'leaving');
+const node=(x,y)=>({getBoundingClientRect:()=>({x,y,width:10,height:10})});const a=node(0,0),b=node(100,0),c=node(0,100);assert.equal(D.spatialTarget([a,b,c],a,'ArrowRight'),b);assert.equal(D.spatialTarget([a,b,c],a,'ArrowDown'),c);assert.equal(D.spatialTarget([a,b,c],a,'ArrowLeft'),null);
+console.log('PASS: fuzzy/locale/year/genre/duration/sort, actual activity rankings and scores, scheduled availability, four-language dictionary, spatial keyboard selection.');

@@ -27,7 +27,7 @@ const m=new Map(),store={getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),rem
 const load=async p=>JSON.parse(fs.readFileSync(p,'utf8'));
 const adapter=create(store,load);
 const document={getElementById:k=>ids[k],querySelectorAll:s=>s==='.nav'?nav:[],addEventListener:(n,fn)=>listeners[n]=fn};
-const ctx={document,URLSearchParams,window:{BrowserCinema:adapter},setTimeout,clearTimeout,console};
+const ctx={document,URLSearchParams,window:{BrowserCinema:adapter,AfterglowDiscovery:require('./discovery.js')},setTimeout,clearTimeout,console};
 vm.runInNewContext(fs.readFileSync('app.js','utf8'),ctx,{filename:'web/app.js'});
 async function wait(predicate,label){const end=Date.now()+5000;while(Date.now()<end){if(predicate())return;await new Promise(r=>setTimeout(r,20));}throw Error('Timeout: '+label);}
 function clickData(dataset){const e=new El();e.dataset=dataset;listeners.click({target:e});}
@@ -35,23 +35,35 @@ async function real(path){return adapter.request(path);}
 (async()=>{
  await ids.login.emit('submit');await wait(()=>!ids.appScreen.hidden&&ids.shelves.innerHTML.includes('Mile 79 of Nowhere'),'real catalog loaded');
  assert.equal(ids.profileName.textContent,'Alex');console.log('PASS UI: browser workspace renders original catalog.');
+ clickData({mode:'references'});await wait(()=>ids.heading.textContent==='Reference catalog'&&ids.shelves.innerHTML.includes('REFERENCE ONLY'),'separate references');
+ clickData({reference:'ref-movie-1'});await wait(()=>ids.detailDialog.open&&ids.detailBody.innerHTML.includes('NOT PLAYABLE'),'reference details');
+ assert.ok(!ids.detailBody.innerHTML.includes('data-play'));ids.closeDetail.click();
+ clickData({mode:'browse'});await wait(()=>ids.heading.textContent==='Discover','back to home');
+ console.log('PASS UI: separated metadata-only reference title never exposes playback.');
  assert.ok(!ids.shelves.innerHTML.includes('REFERENCE ONLY'));
- assert.ok(ids.shelves.innerHTML.includes('Artwork for'));
+ assert.ok(ids.shelves.innerHTML.includes('Licensed photographic concept illustration'));
  clickData({mode:'shows'});await wait(()=>ids.heading.textContent==='Shows'&&ids.shelves.innerHTML.includes('Series concepts'),'shows');
  assert.ok(ids.shelves.innerHTML.includes('data-play'));
  clickData({mode:'movies'});await wait(()=>ids.heading.textContent==='Movies'&&ids.shelves.innerHTML.includes('Film concepts'),'movies');
- clickData({mode:'new'});await wait(()=>ids.heading.textContent==='New & Noteworthy'&&ids.shelves.innerHTML.includes('2026'),'new previews');
+ clickData({mode:'new'});await wait(()=>ids.heading.textContent==='New & Popular'&&ids.shelves.innerHTML.includes('2026'),'new previews');
  clickData({mode:'languages'});await wait(()=>ids.heading.textContent==='Browse by Languages'&&ids.shelves.innerHTML.includes('English metadata'),'languages');
  clickData({locale:'ja'});await wait(()=>ids.shelves.innerHTML.includes('終電の秘密'),'Japanese metadata');
  assert.ok(!ids.shelves.innerHTML.includes('Mile 79 of Nowhere'));
  clickData({locale:'hi'});await wait(()=>ids.shelves.innerHTML.includes('आधी रात की तरंग'),'Hindi metadata');
  clickData({mode:'personal'});await wait(()=>ids.heading.textContent==='My Library'&&!ids.personalLinks.hidden,'personal routes');
  clickData({mode:'browse'});await wait(()=>ids.heading.textContent==='Discover'&&ids.shelves.innerHTML.includes('Mile 79 of Nowhere'),'home');
- assert.ok(!ids.loadMoreWrap.hidden);await ids.loadMore.emit('click');await wait(()=>ids.shelves.innerHTML.includes('Science Fiction'),'additional unique sections');await ids.loadMore.emit('click');
+ assert.ok(!ids.loadMoreWrap.hidden);await ids.loadMore.emit('click');await ids.loadMore.emit('click');await ids.loadMore.emit('click');await wait(()=>ids.shelves.innerHTML.includes('Science Fiction'),'additional unique sections');
  console.log('PASS UI: categories, actual localized metadata and finite progressive browse sections.');
  clickData({like:'train-station',enabled:'true'});await wait(()=>ids.notice.textContent.includes('Liked Last Light Express'),'like');
  assert.equal((await real('/api/titles/train-station')).liked,true);
  console.log('PASS UI: persisted like feedback.');
+ ids.search.value='Last Light Expres';await ids.search.emit('keydown',{key:'Enter'});await wait(()=>ids.shelves.innerHTML.includes('Last Light Express'),'fuzzy actual query');
+ assert.ok((await real('/api/search/history')).searches.includes('Last Light Expres'));
+ ids.search.value='';ids.search.emit('input');await wait(()=>ids.heading.textContent==='Discover','clear search');
+ ids.filterYear.value='2024';await ids.filterYear.emit('change');await wait(()=>ids.shelves.innerHTML.includes('A Map of Rain')&&!ids.shelves.innerHTML.includes('Last Light Express'),'actual year filter');
+ await ids.clearFilters.emit('click');await wait(()=>ids.shelves.innerHTML.includes('Mile 79 of Nowhere'),'reset filters');
+ console.log('PASS UI: fuzzy search, stored search history and year filtering.');
+
  ids.search.value='lighthouse';ids.search.emit('input');await wait(()=>ids.shelves.innerHTML.includes('Tides Beneath the Glass')&&!ids.shelves.innerHTML.includes('Mile 79 of Nowhere'),'search');
  ids.search.value='no-such';ids.search.emit('input');await wait(()=>ids.shelves.innerHTML.includes('No matching titles'),'empty search');
  ids.search.value='';ids.search.emit('input');await wait(()=>ids.shelves.innerHTML.includes('Mile 79 of Nowhere'),'search clear');
@@ -86,12 +98,17 @@ async function real(path){return adapter.request(path);}
  ids.editProfileName.value='Sky';ids.editProfileColor.value='red';await ids.editProfileForm.emit('submit');
  await wait(()=>ids.profileName.textContent==='Sky','profile update');
  assert.equal((await real('/api/me')).profiles.find(p=>p.id===profileState.active_profile).color,'red');
- clickData({mode:'browse'});await wait(()=>ids.shelves.innerHTML.includes('From your saved and viewed genres'),'actual recommendations');
+ clickData({mode:'browse'});await wait(()=>ids.shelves.innerHTML.includes('Original collection'),'browse');await ids.loadMore.emit('click');await wait(()=>ids.shelves.innerHTML.includes('From your saved and viewed genres'),'actual recommendations');
  console.log('PASS UI: fictional editable profile and activity-driven recommendations.');
  const profile=(await real('/api/me')).profiles[1];clickData({profile:String(profile.id)});await wait(()=>ids.profileName.textContent==='Riley','profile switch');
  assert.equal((await real('/api/library')).watchlist.length,0);
  console.log('PASS UI: resume seek, completion update and isolated profile switch.');
  await ids.openSettings.emit('click');await wait(()=>ids.settingsDialog.open,'settings dialog');
+ ids.uiLanguage.value='te';ids.tvMode.checked=true;ids.hoverPreviews.checked=false;await ids.uiLanguage.emit('change');await wait(()=>ids.heading.textContent==='అన్వేషించండి'||ids.heading.textContent==='Continue watching','Telugu interface preference');
+ const settingsProfile=(await real('/api/me')).profiles.find(x=>x.id===profile.id);assert.equal(settingsProfile.ui_language,'te');assert.equal(settingsProfile.tv_mode,true);assert.equal(settingsProfile.hover_preview,false);
+ ids.uiLanguage.value='en';await ids.uiLanguage.emit('change');
+ console.log('PASS UI: persistent Telugu interface, TV navigation and hover preference.');
+
  ids.reduceAnimations.checked=true;await ids.reduceAnimations.emit('change');
  assert.equal((await real('/api/me')).profiles.find(x=>x.id===profile.id).reduce_motion,true);
  await ids.clearHistory.emit('click');await wait(()=>ids.confirmDialog.open,'history confirmation');
