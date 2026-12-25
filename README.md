@@ -1,3 +1,7 @@
+# V2.2 photographic edition
+
+Compact image-first rails, black navigation and functional Home / Shows / Movies / New & Popular / My Netflix / Browse by Languages routes. Home features 12 fictional original concepts illustrated using licensed Pexels photographs; each is concept art, not an actual film scene. Playable clips are separate original 8-second silent motion studies. The 12 real-title references are separated into Shows/Movies and metadata-only. See PHOTO_CREDITS.md and ASSET_LICENSE.md. No official logos or film posters, real streaming recordings, subscriptions or actual Netflix/Gmail accounts.
+
 # Netflix Clone — Unofficial Portfolio Demo (V2)
 
 **Separately versioned, unofficial Netflix-inspired full-stack fictional streaming portfolio demo. Not affiliated with Netflix.** Browse a curated catalog, sign in to an isolated fictional workspace, switch profiles, maintain a watchlist, play original silent motion studies, and resume viewing from persisted progress. This AI-assisted practice project has no client work, employer materials, real subscriptions or copyrighted film/audio assets. Review and understand the source before presenting it as portfolio work.

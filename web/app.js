@@ -24,7 +24,7 @@ function signedOut(){
 function handleError(err){if(err.status===401){signedOut();loginError(err.message);return;}notice(err.message,true);}
 function setProfiles(){
  const p=active();if(!p)return;
- $('profileAvatar').className='avatar '+p.color;$('profileAvatar').textContent=p.name[0];$('profileName').textContent=p.name;$('activeProfileLabel').textContent=p.name.toUpperCase();
+ $('profileAvatar').className='avatar header-smile '+p.color;$('profileAvatar').textContent='';$('profileName').textContent=p.name;$('activeProfileLabel').textContent=p.name.toUpperCase();
  $('profileOptions').innerHTML=me.profiles.map(p=>'<button class="profile-option '+(p.id===me.active_profile?'selected':'')+'" data-profile="'+p.id+'"><span class="avatar '+e(p.color)+'">'+e(p.name[0])+'</span>'+e(p.name)+(p.id===me.active_profile?' · Active':'')+'</button>').join('');
 }
 function endIntro(){
@@ -65,7 +65,7 @@ function setMenu(v){$('profileMenu').hidden=!v;$('profileButton').setAttribute('
 function remember(titles){titles.forEach(t=>all.set(t.id,t));}
 function card(t){
  const saved=t.in_watchlist;
- return '<article class="card"><button class="poster-button" type="button" data-open="'+e(t.id)+'" aria-label="Details for '+e(t.title)+'"><img loading="lazy" src="'+e(asset(t.backdrop))+'" alt="Original landscape illustration for '+e(t.title)+'" width="1200" height="675"><span class="thumbnail-mark">A · ORIGINAL</span><span class="thumbnail-title">'+e(t.title)+'</span>'+(saved?'<span class="list-badge">✓ SAVED</span>':'')+(t.progress&&t.progress.position_ms>0?'<span class="thumbnail-progress" aria-hidden="true"><span style="width:'+Math.min(100,Math.max(0,t.progress.position_ms/(t.duration*1000)*100))+'%"></span></span>':'')+'<span class="play-overlay" aria-hidden="true">▶</span></button><div class="card-body"><div class="card-title" title="'+e(t.title)+'">'+e(t.title)+'</div><div class="card-meta"><span>'+e(t.genre)+' · '+e(t.year)+'</span><span>8s demo</span></div>'+(t.progress&&t.progress.position_ms>0?'<div class="progressbar" aria-label="'+Math.round(t.progress.position_ms/(t.duration*1000)*100)+'% watched"><span style="width:'+Math.min(100,Math.max(0,t.progress.position_ms/(t.duration*1000)*100))+'%"></span></div>':'')+'<div class="card-actions"><button class="mini play" data-play="'+e(t.id)+'">'+(t.progress&&!t.progress.completed&&t.progress.position_ms>0?'Resume':'▶ Play')+'</button><button class="mini '+(saved?'saved':'')+'" data-save="'+e(t.id)+'" data-enabled="'+(!saved)+'" aria-label="'+(saved?'Remove from My List':'Add to My List')+': '+e(t.title)+'">'+(saved?'✓ Saved':'＋ List')+'</button></div></div></article>';
+ return '<article class="card"><button class="poster-button" type="button" data-open="'+e(t.id)+'" aria-label="Details for '+e(t.title)+'"><img loading="lazy" src="'+e(asset(t.backdrop))+'" alt="Licensed photographic concept illustration for '+e(t.title)+'" width="1200" height="675"><span class="thumbnail-mark">'+(t.year===2026?'2026 · FICTIONAL':'FICTIONAL')+'</span><span class="thumbnail-title">'+e(t.title)+'</span>'+(saved?'<span class="list-badge">✓ SAVED</span>':'')+(t.progress&&t.progress.position_ms>0?'<span class="thumbnail-progress" aria-hidden="true"><span style="width:'+Math.min(100,Math.max(0,t.progress.position_ms/(t.duration*1000)*100))+'%"></span></span>':'')+'<span class="play-overlay" aria-hidden="true">▶</span></button><div class="card-body"><div class="card-title" title="'+e(t.title)+'">'+e(t.title)+'</div><div class="card-meta"><span>'+e(t.genre)+' · '+e(t.year)+'</span><span>8s demo</span></div>'+(t.progress&&t.progress.position_ms>0?'<div class="progressbar" aria-label="'+Math.round(t.progress.position_ms/(t.duration*1000)*100)+'% watched"><span style="width:'+Math.min(100,Math.max(0,t.progress.position_ms/(t.duration*1000)*100))+'%"></span></div>':'')+'<div class="card-actions"><button class="mini play" data-play="'+e(t.id)+'">'+(t.progress&&!t.progress.completed&&t.progress.position_ms>0?'Resume':'▶ Play')+'</button><button class="mini '+(saved?'saved':'')+'" data-save="'+e(t.id)+'" data-enabled="'+(!saved)+'" aria-label="'+(saved?'Remove from My List':'Add to My List')+': '+e(t.title)+'">'+(saved?'✓ Saved':'＋ List')+'</button></div></div></article>';
 }
 function shelf(title,items,layout='rail'){
  if(!items.length)return '';
@@ -114,23 +114,43 @@ async function refresh(){
   if(n!==gen||!me)return;refs=referenceData;
   remember(catalog.titles);remember(recommendations.titles);remember(library.watchlist);remember(library.continue);remember(library.completed);
   genreChips(catalog.genres);
+  $('personalLinks').hidden=!['personal','watchlist','continue'].includes(mode);
   if(mode==='browse'||mode==='collections'){
    const isFiltered=!!query||!!genre||mode==='collections';
    $('collectionLabel').textContent=isFiltered?'Explore original studies':'AFTERGLOW ORIGINALS';
    $('heading').textContent=query?'Search results':genre?genre+' collection':mode==='collections'?'Collections':'Discover';
-   $('subheading').textContent=query?catalog.titles.length+' fictional '+(catalog.titles.length===1?'title':'titles')+' matching “'+query+'”':'All titles are fictional, original silent visual studies.';
-   setHero(!isFiltered?catalog.titles.find(t=>t.featured)||catalog.titles[0]:null);
+   $('subheading').textContent=query?catalog.titles.length+' fictional '+(catalog.titles.length===1?'title':'titles')+' matching “'+query+'”':'Fictional concepts · licensed photographic artwork · original silent motion studies.';
+   setHero(null);
    let body='';
    if(!isFiltered){
     if(library.continue.length)body+=shelf('Continue Watching for '+active().name,library.continue);
     if(library.watchlist.length)body+=shelf('My List',library.watchlist);
     if(recommendations.personalized)body+=shelf('From your saved and viewed genres',recommendations.titles);
-    body+=shelf('The Afterglow collection',catalog.titles);body+=referenceRail('Movie')+referenceRail('Show');
+    body+=shelf('The Afterglow collection',catalog.titles);
     body+=shelf('New fictional titles · 2026',catalog.titles.filter(t=>t.year===2026));
     body+=shelf('Sci-Fi & Mystery',catalog.titles.filter(t=>['Sci-Fi','Mystery'].includes(t.genre)));
     body+=shelf('Drama & Adventure',catalog.titles.filter(t=>['Drama','Adventure'].includes(t.genre)));
    }else body+=shelf(query?'Matching stories':genre?genre:'All original titles',catalog.titles,'grid');
    $('shelves').innerHTML=body||empty('No matching titles','Try another search term or genre.');
+  }else if(['shows','movies','new','languages','personal'].includes(mode)){
+   setHero(null);$('genreFilters').hidden=true;
+   $('collectionLabel').textContent='PORTFOLIO DEMO';
+   let result='',heading='',subtitle='';
+   if(mode==='shows'||mode==='movies'){
+    heading=mode==='shows'?'Shows':'Movies';subtitle='Real title references from an official dated chart. No copyrighted media is supplied.';
+    result=referenceRail(mode==='shows'?'Show':'Movie');
+   }else if(mode==='new'){
+    heading='New & Popular';subtitle='Recent fictional visual studies and separate dated official chart references.';
+    result=shelf('New original fictional titles · 2026',catalog.titles.filter(t=>t.year===2026))+referenceRail('Movie')+referenceRail('Show');
+   }else if(mode==='languages'){
+    heading='Browse by Languages';subtitle='English catalog text · all original demo clips are intentionally silent. No other audio tracks or subtitle claims.';
+    result=shelf('English metadata · original silent studies',catalog.titles);
+   }else{
+    heading='My Netflix';subtitle='Your fictional profile’s activity in this unofficial portfolio demo.';
+    result=shelf('My List',library.watchlist)+shelf('Continue Watching',library.continue)+shelf('Completed studies',library.completed);
+   }
+   $('heading').textContent=heading;$('subheading').textContent=subtitle;
+   $('shelves').innerHTML=result||empty('Nothing saved yet','Explore Home and save or watch an original silent study.');
   }else{
    $('hero').hidden=true;$('collectionLabel').textContent='YOUR SCREENING ROOM';
    if(mode==='watchlist'){
@@ -155,7 +175,7 @@ async function openDetail(id){
   const t=await api('/api/titles/'+encodeURIComponent(id));
   if(n!==detailGen||!me)return;
   all.set(t.id,t);currentDetail=t.id;
-  $('detailBody').innerHTML='<div class="detail-art" style="background-image:url(&quot;'+e(asset(t.backdrop))+'&quot;)"><h2>'+e(t.title)+'</h2></div><div class="detail-info"><div class="tagline">'+e(t.tagline)+'</div><div class="hero-meta"><span>'+e(t.genre)+'</span><span class="bullet">·</span><span>'+e(t.year)+'</span><span>'+e(t.duration)+'s original silent study</span></div><div class="description">'+e(t.description)+'</div><div class="hero-buttons"><button class="primary" data-play="'+e(t.id)+'">▶ '+(t.progress&&!t.progress.completed&&t.progress.position_ms>0?'Resume clip':'Play clip')+'</button><button class="secondary" data-save="'+e(t.id)+'" data-enabled="'+(!t.in_watchlist)+'">'+(t.in_watchlist?'✓ Remove from My List':'＋ Add to My List')+'</button></div><p class="muted">Original fictional concept; no feature-length film. Clip is silent by design.</p></div>';
+  $('detailBody').innerHTML='<div class="detail-art" style="background-image:url(&quot;'+e(asset(t.backdrop))+'&quot;)"><h2>'+e(t.title)+'</h2></div><div class="detail-info"><div class="tagline">'+e(t.tagline)+'</div><div class="hero-meta"><span>'+e(t.genre)+'</span><span class="bullet">·</span><span>'+e(t.year)+'</span><span>'+e(t.duration)+'s original silent study</span></div><div class="description">'+e(t.description)+'</div><div class="hero-buttons"><button class="primary" data-play="'+e(t.id)+'">▶ '+(t.progress&&!t.progress.completed&&t.progress.position_ms>0?'Resume clip':'Play clip')+'</button><button class="secondary" data-save="'+e(t.id)+'" data-enabled="'+(!t.in_watchlist)+'">'+(t.in_watchlist?'✓ Remove from My List':'＋ Add to My List')+'</button></div><p class="muted">Original fictional concept. The licensed stock photograph illustrates the mood; the playable silent motion study is separate. No feature-length film.</p></div>';
   if(!$('detailDialog').open)$('detailDialog').showModal();
  }catch(err){handleError(err);}
 }

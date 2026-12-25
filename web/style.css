@@ -80,3 +80,61 @@
 @media(max-width:750px){.chooser-brand{top:24px;font-size:22px}.chooser-content{padding-top:20vh}.chooser-screen h2{margin-bottom:24px}.chooser-screen .profile-chooser{gap:20px;max-width:450px;margin-bottom:30px}.chooser-screen .profile-choice{font-size:15px}.chooser-avatar{width:110px}.smile-eyes{box-shadow:31px 0 white}.smile-mouth{border-bottom-width:4px}}
 @media(max-width:370px){.chooser-avatar{width:90px}.chooser-screen .profile-chooser{gap:14px}.smile-eyes{box-shadow:26px 0 white}}
 .avatar.rainbow{background:linear-gradient(135deg,#4e39c8,#d64190,#ffb433,#64d1c7)}
+
+/* V2.2: compact browse chrome and wide, image-first card rails. */
+:root{background:#141414;--red:#e50914;--red-deep:#b90912}
+#appScreen{background:#141414;min-height:100vh}
+#appScreen .header,#appScreen .header.scrolled{height:clamp(70px,5.25vw,101px);background:#080808;gap:clamp(15px,2vw,38px);padding:0 3.1vw;backdrop-filter:none}
+#appScreen .header .brand{font-size:clamp(15px,1.35vw,26px);font-weight:950;color:#e50914;letter-spacing:-1px;line-height:.95;display:flex;flex-direction:column;align-items:flex-start;gap:5px;white-space:nowrap}
+#appScreen .header .brand small{font-size:8px;letter-spacing:.1px;color:#bcbcbc;padding:0;align-self:flex-start}
+#appScreen .header nav{gap:clamp(5px,.5vw,10px)}
+#appScreen .nav{font-size:clamp(12px,1.05vw,20px);font-weight:650;padding:10px clamp(7px,1vw,18px);border-radius:32px;white-space:nowrap;color:#e4e4e4}
+#appScreen .nav.active{background:#e6e6e6;color:#131313;font-weight:800}
+#appScreen .nav:hover{background:#363636;text-decoration:none;color:#fff}
+#appScreen .nav.active:hover{background:#e6e6e6;color:#131313}
+#appScreen .header-actions{gap:14px}
+#appScreen .search-label{position:relative;border:0;background:none;padding:10px;cursor:text}
+.search-symbol{display:block;width:18px;height:18px;border:2px solid #fff;border-radius:50%;position:relative;flex-shrink:0}
+.search-symbol:after{content:'';width:8px;height:2px;background:white;position:absolute;right:-6px;bottom:-3px;transform:rotate(45deg);transform-origin:left center}
+#appScreen .search-label input{width:1px;padding:0;opacity:0;transition:width .2s,opacity .2s}
+#appScreen .search-label:hover input,#appScreen .search-label:focus-within input,#appScreen .search-label:has(input:not(:placeholder-shown)) input{width:clamp(80px,9vw,174px);opacity:1;padding:5px}
+.header-smile{position:relative;width:40px;height:40px;border-radius:9px}
+.header-smile:before{content:'';position:absolute;width:5px;height:5px;background:white;border-radius:50%;left:11px;top:13px;box-shadow:13px 0 white}
+.header-smile:after{content:'';position:absolute;left:11px;top:19px;width:18px;height:10px;border-bottom:3px solid white;border-radius:0 0 70% 70%}
+#appScreen .profile-btn{gap:8px}
+#hero[hidden]+.content{margin:0;max-width:none;padding:calc(clamp(70px,5.25vw,101px) + 28px) 0 40px;background:#141414}
+#appScreen .catalog-head{margin:0 3.1vw 17px}
+#appScreen .catalog-head h2{font-size:clamp(22px,1.6vw,30px);margin-top:5px}
+#appScreen .catalog-head .muted{font-size:14px}
+#appScreen .catalog-head .eyebrow{font-size:10px;color:#b7b7b7}
+#appScreen .chips,#appScreen .personal-links{margin:0 3.1vw 18px;display:flex;gap:8px;flex-wrap:wrap}
+#appScreen .chips[hidden],#appScreen .personal-links[hidden]{display:none}
+#appScreen .shelf{margin:0 0 clamp(32px,3.2vw,62px)}
+#appScreen .shelf-title{margin:0 3.1vw 12px}
+#appScreen .shelf-title h3{font-size:clamp(19px,1.46vw,28px);font-weight:800;letter-spacing:-.4px;color:#fff}
+#appScreen .shelf-title span{color:#aaa;font-size:12px}
+#appScreen .rail{display:grid;grid-auto-columns:clamp(170px,18.16vw,348px);gap:10px;padding:4px 3.1vw 15px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+#appScreen .rail::-webkit-scrollbar{display:none}
+#appScreen .poster-grid:not(.rail){margin:0 3.1vw;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}
+#appScreen .card{border:0;border-radius:15px;overflow:hidden;background:none;box-shadow:none}
+#appScreen .card:hover,#appScreen .card:focus-within{transform:none;box-shadow:0 0 0 2px #d1d1d1}
+#appScreen .poster-button,#appScreen .reference-poster{aspect-ratio:16/9;border-radius:15px;height:auto;width:100%;display:block}
+#appScreen .poster-button img{border-radius:15px}
+#appScreen .thumbnail-title{font-size:clamp(17px,1.45vw,28px);bottom:12px;left:14px;line-height:1.08}
+#appScreen .thumbnail-mark{background:#141414b0;font-size:9px;left:10px;top:10px;padding:4px 6px}
+#appScreen .card-body{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,#151515 65%,#151515ee);border-radius:0 0 15px 15px;padding:12px;z-index:4;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .15s,transform .15s}
+#appScreen .card:hover .card-body,#appScreen .card:focus-within .card-body{opacity:1;pointer-events:auto;transform:translateY(0)}
+#appScreen .card-title{font-size:14px}#appScreen .card-meta{font-size:12px}#appScreen .mini{min-height:32px;font-size:12px}
+#appScreen .reference-foot{display:none}
+#appScreen .reference-note{margin-left:3.1vw;margin-right:3.1vw}
+#appScreen .rail-arrow{top:4px;bottom:15px;height:auto;width:clamp(28px,3.1vw,60px);background:#141414c7;border-radius:0}
+#appScreen .rail-arrow.left{left:0}#appScreen .rail-arrow.right{right:0}
+#appScreen .rail-arrow[disabled]{opacity:0;pointer-events:none}
+@media(max-width:1050px){#appScreen .header,#appScreen .header.scrolled{gap:10px;padding:0 3vw}#appScreen .header nav{overflow-x:auto;scrollbar-width:none}#appScreen .nav{padding:8px 9px}#appScreen .header .brand small{font-size:7px}#appScreen .profile-btn #profileName{display:none}#appScreen .rail{grid-auto-columns:clamp(170px,29vw,290px)}}
+@media(max-width:700px){#appScreen .header,#appScreen .header.scrolled{height:100px;align-items:flex-start;padding-top:12px;flex-wrap:wrap}#appScreen .header nav{order:3;width:100%;position:absolute;top:58px;left:0;padding:0 3vw;margin:0}#appScreen .header-actions{margin-left:auto;gap:12px}#appScreen .nav{font-size:12px}#hero[hidden]+.content{padding-top:122px}#appScreen .catalog-head .status{display:none}#appScreen .rail{grid-auto-columns:43vw;gap:8px}#appScreen .card,#appScreen .poster-button,#appScreen .poster-button img{border-radius:9px}#appScreen .card-body{padding:7px}#appScreen .thumbnail-title{font-size:16px}}
+@media(hover:none){#appScreen .card-body{opacity:1;pointer-events:auto;position:relative;transform:none;border-radius:0;background:#242424}#appScreen .card{background:#242424}}
+
+/* The overlay must not swallow a poster detail click; only its action buttons receive pointer input. */
+#appScreen .card:hover .card-body,#appScreen .card:focus-within .card-body{pointer-events:none}
+#appScreen .card-body .mini{pointer-events:auto}
+.login-form .brand,.chooser-brand{color:#e50914}
