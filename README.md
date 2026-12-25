@@ -1,3 +1,15 @@
+# Netflix Clone — Afterglow Cinema Browser edition
+ 
+**V2.3 original streaming-preview portfolio.** The app provides 24 distinct original title concepts, 24 playable silent eight-second previews (12 original geometric motion studies and 12 original pan/zoom edits of separately licensed photographs), 48 locally served photo crops, actual search and profile-specific saved titles, likes, watch progress, deterministic genre recommendations, notifications from real current-session actions, and reduced-motion/history/reset settings.
+ 
+Browse Home, Shows/Movies (series and film concepts; no actual episodes or feature films), New & Noteworthy, My Library, and metadata languages English, Japanese and Hindi. Japanese and Hindi each have six genuine localized titles and descriptions; audio is absent. Finite progressive collections append additional thematic rows when approaching the bottom, with an accessible explicit Load More button. Related-title detail modal displays real preview metadata and actual play/resume/like/save controls. No real Netflix logo, protected media, actual third-party login, real user names or paid service. The public browser edition is only a descriptive unofficial UI project; real fullstack auth remains under original Afterglow Cinema branding.
+ 
+Artwork: See PHOTO_CREDITS.md (24 Pexels source pages, photographer names and license), ASSET_LICENSE.md. New photo-motion clips are edited from those licensed images, not real films, do not contain audio, and are not an actual series or film. Software MIT; stock art remains Pexels-licensed. No copyright claims to third-party photographs.
+
+Run: python -m http.server 8000 from the folder, open http://127.0.0.1:8000/. Browser-only localStorage; no auth, SQLite or remote API. Project-root relative assets and .nojekyll make GitHub Pages publishing possible. Test: node verify_browser.cjs.
+
+Historical development notes follow; older counts/branding describe previous versions, not current UI.
+
 # V2.2 photographic edition
 
 Compact image-first rails, black navigation and functional Home / Shows / Movies / New & Popular / My Netflix / Browse by Languages routes. Home features 12 fictional original concepts illustrated using licensed Pexels photographs; each is concept art, not an actual film scene. Playable clips are separate original 8-second silent motion studies. The 12 real-title references are separated into Shows/Movies and metadata-only. See PHOTO_CREDITS.md and ASSET_LICENSE.md. No official logos or film posters, real streaming recordings, subscriptions or actual Netflix/Gmail accounts.

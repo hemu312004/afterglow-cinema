@@ -1,3 +1,7 @@
+# V2.3 media update
+
+24 licensed Pexels source photographs provide 48 image crops; 12 additional silent clips are original photo-motion edits of their corresponding Pexels photos. See PHOTO_CREDITS.md for source attribution and license. Existing 12 original animated silent MP4 files are unchanged. The Pexels media is not part of the MIT software license.
+
 # V2.2 photographic artwork license override
 
 All 24 bundled backdrops and portrait crops in this version are licensed Pexels photographs, not the generated geometric images described below. See PHOTO_CREDITS.md for twelve source URLs, photographers and Pexels License. These photographs are not MIT-licensed. The 12 original video-only MP4 clips remain unchanged. Do not interpret the stock photos as actual film scenes.
