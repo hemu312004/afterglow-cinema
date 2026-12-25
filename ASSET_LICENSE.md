@@ -5,3 +5,5 @@ All images, story titles/loglines and MP4 clips in this project were generated s
 Bundled original source and original generated assets are offered under the same MIT terms as the project **to the extent applicable rights are held**. Fonts used to render typography are DejaVu Sans system fonts; font files are not distributed in this repository. No third-party person, character portrayal, logo, recording or existing artwork is deliberately reproduced. V2 displays factual real-title reference names/ranks in a separate metadata-only section and uses the descriptive project name Netflix Clone with conspicuous unofficial-demo labels. Original playable title names and stories are fictional; real-title chart references are explicitly identified as third-party metadata, not available media or affiliation.
 
 No claim is made that a generated asset qualifies for exclusive copyright protection in every jurisdiction. This is a demonstration, not a commercial motion picture or actual streaming catalog.
+
+Browser edition packaging note: bundled image and clip directories are at the project root under assets/ instead of web/assets/. Their original media content is unchanged.

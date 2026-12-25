@@ -1,8 +1,8 @@
-// DOM/media-event contract test for the *actual* application script; uses real local HTTP.
+// DOM/media-event contract for actual browser edition using its real localStorage adapter.
 // This is not a real browser or a video decoder. FFmpeg checks media separately.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const base=process.argv[2];if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(base||''))throw Error('Expected local test server URL');
-const html=fs.readFileSync('web/index.html','utf8');
+
+const html=fs.readFileSync('index.html','utf8');
 class El{
  constructor(){this.hidden=false;this.value='';this.textContent='';this.innerHTML='';this.dataset={};this.style={};this.attrs={};this.listeners={};this.className='';this.classList={toggle(){}};this.open=false;this.disabled=false;this.currentTime=0;this.duration=8;this.ended=false;this._btn={disabled:false,textContent:''};}
  addEventListener(name,fn){this.listeners[name]=fn;}
@@ -19,25 +19,22 @@ class El{
  closest(){return this;}
 }
 const ids=Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(x=>[x[1],new El()]));
-ids.loginScreen.hidden=false;ids.appScreen.hidden=true;ids.username.value='viewer';ids.password.value='afterglow-demo';ids.player.duration=8;
+ids.loginScreen.hidden=false;ids.appScreen.hidden=true;ids.player.duration=8;
 const nav=['browse','watchlist','continue'].map(mode=>{const x=new El();x.dataset={mode};return x;});
 const listeners={};
-let cookie='';
-const wrappedFetch=async(path,options={})=>{
- const headers=new Headers(options.headers||{});if(cookie)headers.set('Cookie',cookie);
- const response=await fetch(base+path,{...options,headers});
- const value=response.headers.get('set-cookie');if(value)cookie=value.split(';')[0];
- return response;
-};
+const {create}=require('./browser-store.js');
+const m=new Map(),store={getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};
+const load=async p=>JSON.parse(fs.readFileSync(p,'utf8'));
+const adapter=create(store,load);
 const document={getElementById:k=>ids[k],querySelectorAll:s=>s==='.nav'?nav:[],addEventListener:(n,fn)=>listeners[n]=fn};
-const ctx={document,fetch:wrappedFetch,URLSearchParams,window:{},setTimeout,clearTimeout,console};
-vm.runInNewContext(fs.readFileSync('web/app.js','utf8'),ctx,{filename:'web/app.js'});
+const ctx={document,URLSearchParams,window:{BrowserCinema:adapter},setTimeout,clearTimeout,console};
+vm.runInNewContext(fs.readFileSync('app.js','utf8'),ctx,{filename:'web/app.js'});
 async function wait(predicate,label){const end=Date.now()+5000;while(Date.now()<end){if(predicate())return;await new Promise(r=>setTimeout(r,20));}throw Error('Timeout: '+label);}
 function clickData(dataset){const e=new El();e.dataset=dataset;listeners.click({target:e});}
-async function real(path){const r=await wrappedFetch(path);assert.equal(r.status,200);return r.json();}
+async function real(path){return adapter.request(path);}
 (async()=>{
  await ids.login.emit('submit');await wait(()=>!ids.appScreen.hidden&&ids.shelves.innerHTML.includes('Mile 79 of Nowhere'),'real catalog loaded');
- assert.equal(ids.profileName.textContent,'Alex');console.log('PASS UI: authentic demo login renders original catalog.');
+ assert.equal(ids.profileName.textContent,'Alex');console.log('PASS UI: browser workspace renders original catalog.');
  assert.ok(ids.shelves.innerHTML.includes('REFERENCE ONLY'));
  clickData({reference:'ref-movie-1'});await wait(()=>ids.detailDialog.open&&ids.detailBody.innerHTML.includes('AnyMart')&&ids.detailBody.innerHTML.includes('NOT PLAYABLE'),'real title reference');
  assert.ok(!ids.detailBody.innerHTML.includes('data-play'));
@@ -46,13 +43,13 @@ async function real(path){const r=await wrappedFetch(path);assert.equal(r.status
  ids.search.value='lighthouse';ids.search.emit('input');await wait(()=>ids.shelves.innerHTML.includes('Tides Beneath the Glass')&&!ids.shelves.innerHTML.includes('Mile 79 of Nowhere'),'search');
  ids.search.value='no-such';ids.search.emit('input');await wait(()=>ids.shelves.innerHTML.includes('No matching titles'),'empty search');
  ids.search.value='';ids.search.emit('input');await wait(()=>ids.shelves.innerHTML.includes('Mile 79 of Nowhere'),'search clear');
- console.log('PASS UI: live API search, empty state and reset.');
+ console.log('PASS UI: bundled catalog search, empty state and reset.');
  clickData({save:'mile-79',enabled:'true'});await wait(()=>ids.notice.textContent.includes('added to My List'),'save');
  clickData({mode:'watchlist'});await wait(()=>ids.heading.textContent==='My List'&&ids.shelves.innerHTML.includes('Mile 79 of Nowhere'),'watchlist');
  assert.equal((await real('/api/library')).watchlist.length,1);
  console.log('PASS UI: persisted watchlist write and dedicated My List view.');
  clickData({open:'mile-79'});await wait(()=>ids.detailDialog.open&&ids.detailBody.innerHTML.includes('Mile 79 of Nowhere'),'title detail');
- clickData({play:'mile-79'});await wait(()=>ids.playerDialog.open&&ids.player.src==='/assets/clips/mile-79.mp4','video source');
+ clickData({play:'mile-79'});await wait(()=>ids.playerDialog.open&&ids.player.src==='./assets/clips/mile-79.mp4','video source');
  ids.player.emit('loadedmetadata');ids.player.currentTime=3.4;ids.player.emit('timeupdate');
  await wait(()=>ids.playerStatus.textContent.includes('saved'),'progress write');
  assert.equal((await real('/api/library')).continue[0].progress.position_ms,3400);
@@ -65,6 +62,14 @@ async function real(path){const r=await wrappedFetch(path);assert.equal(r.status
  assert.equal((await real('/api/library')).completed.length,1);
  await ids.closePlayer.emit('click');await wait(()=>!ids.playerDialog.open,'close completed');
  const profileState=await real('/api/me');
+ assert.equal((await create(store,load).request('/api/me')).active_profile,profileState.active_profile);
+ assert.equal((await create(store,load).request('/api/library')).watchlist.length,1);
+ clickData({addProfile:'true'});await wait(()=>ids.editProfileDialog.open,'add profile');
+ ids.editProfileName.value='Nova';ids.editProfileColor.value='violet';await ids.editProfileForm.emit('submit');
+ await wait(()=>ids.profileChooser.innerHTML.includes('Nova')&&!ids.profileChooser.innerHTML.includes('Add Profile'),'fifth profile created');
+ assert.equal((await real('/api/me')).profiles.length,5);
+ console.log('PASS UI: Add Profile creates a fifth session-scoped fictional profile.');
+ 
  clickData({editProfile:String(profileState.active_profile)});await wait(()=>ids.editProfileDialog.open,'edit profile');
  ids.editProfileName.value='Sky';ids.editProfileColor.value='red';await ids.editProfileForm.emit('submit');
  await wait(()=>ids.profileName.textContent==='Sky','profile update');
@@ -75,6 +80,6 @@ async function real(path){const r=await wrappedFetch(path);assert.equal(r.status
  assert.equal((await real('/api/library')).watchlist.length,0);
  console.log('PASS UI: resume seek, completion update and isolated profile switch.');
  await ids.logout.emit('click');await wait(()=>ids.appScreen.hidden&&!ids.loginScreen.hidden,'logout');
- assert.equal((await wrappedFetch('/api/me')).status,401);
- console.log('PASS UI: logout revokes API session.');
+ await assert.rejects(adapter.request('/api/me'),{status:401});
+ console.log('PASS UI: reset clears local demo workspace.');
 })().catch(err=>{console.error(err);process.exitCode=1;});
