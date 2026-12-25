@@ -17,11 +17,11 @@ python server.py
 Open http://127.0.0.1:8766 and use the fictional demo login `viewer` / `afterglow-demo`. No real credentials are needed.
 
 ```bash
-python -m unittest -v test_cinema.py
+python -m unittest -v test_cinema.py test_frontend_contract.py test_media.py
 ```
 
-Eight real HTTP/SQLite integration tests passed. A browser smoke test verified login, catalogue, watchlist, native playback, completion, resume seeking, profile isolation and search.
+Ten automated test cases passed, including eight actual HTTP/SQLite cases, frontend controller checks and decoding all 12 original silent clips. A browser smoke test verified login, catalogue, watchlist, native playback, completion, resume seeking, profile isolation and search.
 
 **Stack:** Python, SQLite, JavaScript, HTML, CSS, original silent MP4 media.
 
-All titles and media are original fictional demos; the clips are eight-second silent animations, not feature films. Server is local-only. Independent AI-assisted portfolio project, not client work.
+All titles and media are original fictional demos; the clips are eight-second silent animations, not feature films. Server is local-only. [Architecture and testing](docs/implementation.md) · [Asset provenance](ASSET_LICENSE.md). Independent AI-assisted portfolio project, not client work.
