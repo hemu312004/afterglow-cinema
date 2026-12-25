@@ -17,3 +17,6 @@ __pycache__/
 backups/
 uploads/
 *.log
+
+*.ingest/
+media-streams/

@@ -1,0 +1,18 @@
+AFTERGLOW CINEMA | Local full-stack edition
+
+1. Extract this entire archive to one folder.
+2. Windows: open start_windows.bat (Python 3.10+ needs to be available).
+3. Open http://127.0.0.1:8766. Explore as guest or create a local account.
+4. To manage the library, open a terminal in the folder and run:
+   python accounts.py --db afterglow-master.sqlite create-admin studio_admin
+   Choose a new password when prompted, then sign in and open Studio admin.
+5. Optional: python -m pip install -r requirements.txt enables validated JPEG
+   admin uploads. FFmpeg/FFprobe on PATH are necessary for local ingest/tests.
+
+The ZIP already contains the original previews and actual derived HLS renditions.
+This is a private local backend. The public browser edition is:
+https://hemu312004.github.io/afterglow-cinema/
+
+All preview content is original or licensed. There are no real payments, remote
+accounts, commercial episodes or real Netflix credentials. Memberships simulate
+plans only. Read README.md and FEATURE_COMPLIANCE.md for honest scope.

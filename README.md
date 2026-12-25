@@ -1,45 +1,54 @@
-# Afterglow Cinema
+# Afterglow Cinema — integrated streaming platform
 
-A local full-stack streaming platform and independent Netflix-style portfolio project. The account service is branded Afterglow; original silent preview media and licensed photographs are used throughout. The free public browser demo is a separate edition at https://hemu312004.github.io/afterglow-cinema/.
+An independent Netflix-style streaming portfolio project. The authenticated local application uses original Afterglow branding and a real Python/SQLite backend. Its public browser-only counterpart is available free at https://hemu312004.github.io/afterglow-cinema/ and does not provide remote accounts or server persistence.
 
-## Start
+This media library contains **24 distinct eight-second original silent previews** (12 original animations and 12 silent photographic motion edits), 48 licensed photographs, descriptive English WebVTT captions, 3 original anthology series with 2 seasons and 4 distinct episodes each, and 12 standalone previews. It is not a library of commercial movies or television episodes.
 
-Python 3.10+; Pillow for validated JPEG uploads (open source). FFmpeg/FFprobe for media verification.
+## Run locally
+
+Requirements: Python 3.10+, FFmpeg/ffprobe for verification, transcodes and ingestion; Pillow for validated artwork upload. No payment or cloud account.
 
 ```bash
 python -m pip install -r requirements.txt
 python master_server.py
 ```
 
-Open http://127.0.0.1:8766, explore as a guest or create a local account. Guest workspaces expire; registered accounts retain profiles, ratings, My List and watch progress across sessions. Recovery uses a one-time recovery code; no email is sent. Windows: start_windows.bat.
+Visit http://127.0.0.1:8766. Use **Explore as guest** for an isolated temporary workspace, or create your own local account. Recovery requires the one-time code displayed at signup. Never reuse real service credentials. Windows: `start_windows.bat`.
 
-Create an administrator yourself using a hidden password prompt (no default admin):
+Create a local administrator with a hidden password prompt:
 
 ```bash
 python accounts.py --db afterglow-master.sqlite create-admin studio_admin
 ```
 
-Then sign in and select Studio admin. Use a fresh test database with `--db path.sqlite` if needed. Data files are excluded from Git.
+No default administrator is installed. A legacy local-only demo login can be enabled explicitly using `--demo-login` (viewer / afterglow-demo; disabled by default); the guest button is preferred.
 
-## Features supported
+## Media and actual functionality
 
-- SQLite-backed catalog: 24 distinct playable original previews and 3 anthology series; 2 seasons and 4 episodes per anthology, 27 catalog records, 48 licensed/cropped photographs and descriptive WebVTT captions.
-- Registered and guest accounts, salted PBKDF2 hashes, recovery code, session cookie, CSRF, role authorization and profile-isolated watch state.
-- Real search, media byte ranges, recommendations from profile activity, likes/ratings, My List and Continue Watching.
-- Native media player with custom speed/seek, episode control, captions, stored playback progress and accessible fallback.
-- Protected studio: validated title/artwork/catalog, season/episode CRUD, account controls and actual statistics.
-- Database integrity, backup and restore CLI; local OpenAPI document.
-
-## Regression tests
-
+- Accounts, secure session/CSRF and recovery, per-account profile state, kids filters/PIN, device/session management, privacy export/delete, and simulated memberships.
+- Catalog metadata, search/suggestions/history/filter/sort, recommendations based on stored activity, series seasons and episodes, likes, My List, resume and history.
+- Native video controls, actual English captions, available rendition selection, signed short-lived HLS URLs, membership checks and diagnostics. 60 real HLS/MP4 renditions use source-bounded 240/360/480p; no upscaling or fabricated 1080p.
+- The advanced local ZIP contains the generated `media-streams/` tree. For GitHub source without derived files, regenerate:
 ```bash
-python -m unittest -v test_accounts test_master_http test_media test_afterglow_ops
+python build_ladders.py web/assets/clips media-streams
+```
+  The original MP4 playback is the fallback when renditions are absent.
+- Admin catalog/series/seasons/episodes/genres CRUD, artwork, schedule, moderation of local accounts, analytics, audit, atomic bulk metadata, simulated membership changes, private authorized silent-video ingestion job API. Ingestion processes to a private ready-for-review area; no automatic publication or commercial media.
+- Database and registered media backup/restore, integrity tools, OpenAPI schema, health and local system metrics. See OPS_README.md for operations.
+
+## QA and limitations
+
+Run:
+```bash
+python -m unittest -v test_accounts test_advanced test_master_http test_stream_http test_master_discovery_patch test_enterprise_http test_afterglow_ops test_media
 python -m unittest discover -s tests -v
 node --check web/app.js
 ```
 
-See QA_MASTER.md for observed results and limitations. Source/media credits: PHOTO_CREDITS.md and ASSET_LICENSE.md. Independent AI-assisted portfolio development; not a client project.
+When HLS renditions are absent, generate them before the streaming tests. See QA_RESULTS.md, FEATURE_COMPLIANCE.md, PHOTO_CREDITS.md and ASSET_LICENSE.md for evidence, provenance and explicit limitations. The original browser/legacy demo sources and their tests are preserved in the earlier verified V2.3 release archive and Git history; the integrated tests supersede prior session-only contracts.
 
-## Hosting
+## Deployment and safety
 
-The integrated server binds loopback only. It intentionally rejects public-mode startup. No public backend deployment, third-party payments, Google sign-in, or production DRM is configured. For commercial hosting, use a reviewed production transport, HTTPS, durable database/storage, proper secrets, monitoring and account recovery delivery. See OPS_README.md. The static browser demo does not claim server persistence.
+The server binds loopback only and refuses public-mode startup. Public GitHub Pages is a separate static application. No durable authenticated free server hosting has been verified, and no public production backend has been deployed. A production deployment requires reviewed transport/TLS/security, durable storage, appropriately authorized media and recovery/identity integrations. No payments, paid trials, actual Netflix accounts, Google OAuth, email service, protected film/audio, DRM or unauthorized IPTV are configured. Optional integrations are not advertised as working.
+
+Independent AI-assisted portfolio development; not client work.

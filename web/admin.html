@@ -8,7 +8,7 @@
 <div id="admin-shell" class="admin-shell" hidden>
 <nav class="sidebar" aria-label="Studio navigation">
 <p class="eyebrow">Studio</p>
-<button class="side-button active" data-tab="overview">Overview</button><button class="side-button" data-tab="titles">Movies &amp; titles</button><button class="side-button" data-tab="series">Series</button><button class="side-button" data-tab="seasons">Seasons</button><button class="side-button" data-tab="episodes">Episodes</button><button class="side-button" data-tab="genres">Genres</button><button class="side-button" data-tab="assets">Media assets</button><button class="side-button" data-tab="users">Users &amp; profiles</button>
+<button class="side-button active" data-tab="overview">Overview</button><button class="side-button" data-tab="analytics">Analytics</button><button class="side-button" data-tab="audit">Activity log</button><button class="side-button" data-tab="titles">Movies &amp; titles</button><button class="side-button" data-tab="series">Series</button><button class="side-button" data-tab="schedule">Scheduling</button><button class="side-button" data-tab="bulk">Bulk import &amp; edit</button><button class="side-button" data-tab="seasons">Seasons</button><button class="side-button" data-tab="episodes">Episodes</button><button class="side-button" data-tab="genres">Genres</button><button class="side-button" data-tab="assets">Media assets</button><button class="side-button" data-tab="users">Users &amp; profiles</button><button class="side-button" data-tab="memberships">Memberships</button>
 </nav>
 <main id="main" class="admin-main">
 <div class="admin-title-row"><div><p class="eyebrow">Production studio · <span id="admin-name"></span></p><h1 id="page-title" tabindex="-1">Overview</h1><p class="muted" id="page-description">Your catalog and activity at a glance.</p></div><button id="refresh" class="button secondary">↻ Refresh</button></div>
@@ -18,5 +18,5 @@
 </main>
 </div>
 <dialog id="edit-dialog" aria-labelledby="edit-title"><p class="eyebrow">Studio editor</p><h2 id="edit-title">Edit</h2><form id="editor" class="admin-form"></form><div id="edit-message" class="notice" hidden role="alert"></div></dialog>
-<dialog id="delete-dialog" aria-labelledby="delete-title"><h2 id="delete-title">Confirm removal</h2><p id="delete-copy" class="muted"></p><div class="actions"><button class="button danger" id="delete-yes" type="button">Confirm removal</button><button class="button secondary" id="delete-no" type="button">Cancel</button></div></dialog>
+<dialog id="delete-dialog" aria-labelledby="delete-title"><h2 id="delete-title">Confirm action</h2><p id="delete-copy" class="muted"></p><div class="actions"><button class="button danger" id="delete-yes" type="button">Confirm action</button><button class="button secondary" id="delete-no" type="button">Cancel</button></div></dialog>
 </body></html>

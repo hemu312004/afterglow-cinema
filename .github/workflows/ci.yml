@@ -1,4 +1,4 @@
-name: Afterglow regression suite
+name: Afterglow advanced regression suite
 on:
   push:
   pull_request:
@@ -15,17 +15,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Local image processing and media tools
+      - name: Free local media and image dependencies
         run: |
           python -m pip install -r requirements.txt
           sudo apt-get update
           sudo apt-get install -y ffmpeg
+      - name: Regenerate authorized silent adaptive renditions
+        run: python build_ladders.py web/assets/clips media-streams
       - name: JavaScript syntax
         run: |
-          node --check web/app.js
-          node --check web/player.js
-          for f in web/studio-api.js web/account.js web/admin.js; do node --input-type=module --check < "$f"; done
-      - name: Accounts, catalog, HTTP, media regression
+          for f in web/app.js web/player.js web/streaming.js web/discovery.js; do node --check "$f"; done
+          for f in web/studio-api.js web/account.js web/account-settings.js web/admin.js; do node --input-type=module --check < "$f"; done
+      - name: Integrated regression
         run: |
-          python -m unittest -v test_accounts test_master_http test_media
+          python -m unittest -v test_accounts test_advanced test_master_http test_stream_http test_master_discovery_patch test_enterprise_http test_afterglow_ops test_media
           python -m unittest discover -s tests -v

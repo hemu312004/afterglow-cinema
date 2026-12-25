@@ -17,3 +17,5 @@
 .ag-player:fullscreen{border-radius:0;display:flex;flex-direction:column;background:#000;justify-content:center}.ag-player:fullscreen .ag-stage{flex:1;display:grid;place-items:center;min-height:0}.ag-player:fullscreen .ag-stage video{max-height:calc(100vh - 108px);width:100%;height:100%}.ag-player:fullscreen .ag-panel{flex:none}
 @media(max-width:600px){.ag-panel{padding:10px}.ag-toolbar{gap:8px}.ag-group{gap:5px}.ag-button,.ag-select{font-size:12px;padding:7px;min-height:37px;min-width:36px}.ag-center{width:60px;height:60px;font-size:24px}.ag-overlay{padding:10px 12px 20px}.ag-silent{font-size:10px}.ag-label{font-size:10px}.ag-timeline{gap:5px}}
 @media(prefers-reduced-motion:reduce){.ag-overlay{transition:none}}
+
+.ag-countdown{position:absolute;right:12px;bottom:48px;display:flex;align-items:center;gap:10px;background:#111e;border:1px solid #ffffff2a;border-radius:8px;padding:10px 12px;z-index:5;color:#fff;font-size:13px;box-shadow:0 8px 24px #0007}.ag-countdown-message{font-weight:700}

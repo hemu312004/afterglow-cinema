@@ -454,6 +454,9 @@ class CatalogMixin:
             m=ASSET_RE.fullmatch(path) if isinstance(path,str) else None
             if not m or m[1] not in ("posters","backdrops"):fail(404,"asset","Artwork not found.")
             self._asset(c,path,m[1]);return self._asset_file(path,m[1])
+    def _catalog_audit(self,c,ctx,action,target):
+        """Optional transactional audit hook implemented by the advanced mixin."""
+        return None
     def admin_catalog(self,token):
         with self.connect() as c:
             ctx=self.catalog_context(c,token,require_admin=True)
@@ -504,6 +507,7 @@ class CatalogMixin:
             row=self._row(c,valid["id"])
             if expected_duration is not None and (kind!="movie" or type(expected_duration) is not int or expected_duration!=(self._duration_ms(c,row)+999)//1000):fail(422,"duration","Duration must match the registered clip; it is derived from the media.")
             key="series" if kind=="series" else "title"
+            self._catalog_audit(c,ctx,"create_"+kind,row["id"])
             return {"ok":True,"id":row["id"],key:self._present(c,ctx,row,admin=True,details=True)}
     def admin_update_content(self,token,obj,kind):
         with self.tx() as c:
@@ -516,15 +520,17 @@ class CatalogMixin:
             self._write_metadata(c,d);updated=self._row(c,d["id"])
             if expected_duration is not None and (kind!="movie" or type(expected_duration) is not int or expected_duration!=(self._duration_ms(c,updated)+999)//1000):fail(422,"duration","Duration must match registered media.")
             key="series" if kind=="series" else "title"
+            self._catalog_audit(c,ctx,"update_"+kind,d["id"])
             return {"ok":True,"id":d["id"],key:self._present(c,ctx,updated,admin=True,details=True)}
     def admin_delete_content(self,token,obj,kind):
         _body_fields(obj,("id",))
         with self.tx() as c:
-            self.catalog_context(c,token,require_admin=True);row=self._row(c,obj["id"])
+            ctx=self.catalog_context(c,token,require_admin=True);row=self._row(c,obj["id"])
             if row["kind"]!=kind:fail(404,"title","Content kind does not match.")
             c.execute("UPDATE catalog_content SET deleted=1,available=0,featured=0 WHERE id=?",(row["id"],))
             if kind=="movie":c.execute("DELETE FROM catalog_episodes WHERE title_id=?",(row["id"],))
             else:c.execute("DELETE FROM catalog_seasons WHERE series_id=?",(row["id"],))
+            self._catalog_audit(c,ctx,"archive_"+kind,row["id"])
             return {"ok":True,"id":row["id"],"archived":True}
     def _season(self,c,sid):
         _int(sid,1,2_147_483_647,"Season ID")
@@ -534,25 +540,27 @@ class CatalogMixin:
     def admin_create_season(self,token,obj):
         _body_fields(obj,("series_id","number","title"))
         with self.tx() as c:
-            self.catalog_context(c,token,require_admin=True);series=self._row(c,obj["series_id"])
+            ctx=self.catalog_context(c,token,require_admin=True);series=self._row(c,obj["series_id"])
             if series["kind"]!="series":fail(422,"series","Choose an existing series.")
             number=_int(obj["number"],1,99,"Season number");title=_text(obj["title"],100,"Season title")
             if c.execute("SELECT 1 FROM catalog_seasons WHERE series_id=? AND number=?",(series["id"],number)).fetchone():fail(409,"season_number","Season number already exists.")
             sid=c.execute("INSERT INTO catalog_seasons(series_id,number,title) VALUES(?,?,?)",(series["id"],number,title)).lastrowid
+            self._catalog_audit(c,ctx,"create_season",str(sid))
             return {"ok":True,"id":sid,"season":{"id":sid,"series_id":series["id"],"number":number,"title":title,"episodes":[]}}
     def admin_update_season(self,token,obj):
         _body_fields(obj,("id",),("number","title"))
         with self.tx() as c:
-            self.catalog_context(c,token,require_admin=True);row=self._season(c,obj["id"])
+            ctx=self.catalog_context(c,token,require_admin=True);row=self._season(c,obj["id"])
             n=_int(obj.get("number",row["number"]),1,99,"Season number");title=_text(obj.get("title",row["title"]),100,"Season title")
             if c.execute("SELECT 1 FROM catalog_seasons WHERE series_id=? AND number=? AND id!=?",(row["series_id"],n,row["id"])).fetchone():fail(409,"season_number","Season number already exists.")
             c.execute("UPDATE catalog_seasons SET number=?,title=? WHERE id=?",(n,title,row["id"]))
+            self._catalog_audit(c,ctx,"update_season",str(row["id"]))
             return {"ok":True,"id":row["id"],"season":{"id":row["id"],"series_id":row["series_id"],"number":n,"title":title}}
     def admin_delete_season(self,token,obj):
         _body_fields(obj,("id",))
         with self.tx() as c:
-            self.catalog_context(c,token,require_admin=True);row=self._season(c,obj["id"])
-            c.execute("DELETE FROM catalog_seasons WHERE id=?",(row["id"],));return {"ok":True,"id":row["id"],"episodes_detached":True}
+            ctx=self.catalog_context(c,token,require_admin=True);row=self._season(c,obj["id"])
+            c.execute("DELETE FROM catalog_seasons WHERE id=?",(row["id"],));self._catalog_audit(c,ctx,"delete_season",str(row["id"]));return {"ok":True,"id":row["id"],"episodes_detached":True}
     def _episode(self,c,title_id):
         _identifier(title_id)
         r=c.execute("SELECT * FROM catalog_episodes WHERE title_id=?",(title_id,)).fetchone()
@@ -569,6 +577,7 @@ class CatalogMixin:
             # Existing movies may be draft; publishing still requires unique media.
             c.execute("INSERT INTO catalog_episodes VALUES(?,?,?)",(row["id"],season["id"],n))
             ep=self._present(c,ctx,row,admin=True);ep.update({"title_id":row["id"],"number":n})
+            self._catalog_audit(c,ctx,"create_episode",row["id"])
             return {"ok":True,"id":row["id"],"episode":ep}
     def admin_update_episode(self,token,obj):
         _body_fields(obj,("title_id",),("season_id","number"))
@@ -578,12 +587,14 @@ class CatalogMixin:
             if c.execute("SELECT 1 FROM catalog_episodes WHERE season_id=? AND number=? AND title_id!=?",(season["id"],n,row["id"])).fetchone():fail(409,"episode_number","Episode number already exists.")
             c.execute("UPDATE catalog_episodes SET season_id=?,number=? WHERE title_id=?",(season["id"],n,row["id"]))
             ep=self._present(c,ctx,row,admin=True);ep.update({"title_id":row["id"],"number":n})
+            self._catalog_audit(c,ctx,"update_episode",row["id"])
             return {"ok":True,"id":row["id"],"episode":ep}
     def admin_delete_episode(self,token,obj):
         _body_fields(obj,("title_id",))
         with self.tx() as c:
-            self.catalog_context(c,token,require_admin=True);row=self._episode(c,obj["title_id"])
+            ctx=self.catalog_context(c,token,require_admin=True);row=self._episode(c,obj["title_id"])
             c.execute("DELETE FROM catalog_episodes WHERE title_id=?",(row["title_id"],))
+            self._catalog_audit(c,ctx,"detach_episode",row["title_id"])
             return {"ok":True,"id":row["title_id"],"detached":True}
     def _genre_name(self,name):
         name=_text(name,40,"Genre")
@@ -592,26 +603,27 @@ class CatalogMixin:
     def admin_create_genre(self,token,obj):
         _body_fields(obj,("name",))
         with self.tx() as c:
-            self.catalog_context(c,token,require_admin=True);name=self._genre_name(obj["name"])
+            ctx=self.catalog_context(c,token,require_admin=True);name=self._genre_name(obj["name"])
             if c.execute("SELECT 1 FROM catalog_genres WHERE name=?",(name,)).fetchone():fail(409,"genre","Genre already exists.")
-            c.execute("INSERT INTO catalog_genres VALUES(?)",(name,));return {"ok":True,"name":name}
+            c.execute("INSERT INTO catalog_genres VALUES(?)",(name,));self._catalog_audit(c,ctx,"create_genre",name);return {"ok":True,"name":name}
     def admin_update_genre(self,token,obj):
         _body_fields(obj,("name","new_name"))
         with self.tx() as c:
-            self.catalog_context(c,token,require_admin=True);name=self._genre_name(obj["name"]);new=self._genre_name(obj["new_name"])
+            ctx=self.catalog_context(c,token,require_admin=True);name=self._genre_name(obj["name"]);new=self._genre_name(obj["new_name"])
             row=c.execute("SELECT name FROM catalog_genres WHERE name=?",(name,)).fetchone()
             if not row:fail(404,"genre","Genre not found.")
             if row["name"].casefold()==new.casefold():
                 if row["name"]!=new:fail(422,"genre","Choose a different genre name, not only case.")
                 return {"ok":True,"name":new}
             if c.execute("SELECT 1 FROM catalog_genres WHERE name=?",(new,)).fetchone():fail(409,"genre","Genre already exists.")
-            c.execute("UPDATE catalog_genres SET name=? WHERE name=?",(new,row["name"]));return {"ok":True,"name":new}
+            c.execute("UPDATE catalog_genres SET name=? WHERE name=?",(new,row["name"]));self._catalog_audit(c,ctx,"rename_genre",new);return {"ok":True,"name":new}
     def admin_delete_genre(self,token,obj):
         _body_fields(obj,("name",))
         with self.tx() as c:
-            self.catalog_context(c,token,require_admin=True);name=self._genre_name(obj["name"])
+            ctx=self.catalog_context(c,token,require_admin=True);name=self._genre_name(obj["name"])
             if c.execute("SELECT 1 FROM catalog_content_genres WHERE genre=?",(name,)).fetchone():fail(409,"genre_in_use","Genre is assigned to content; remove it from content first.")
             if not c.execute("DELETE FROM catalog_genres WHERE name=?",(name,)).rowcount:fail(404,"genre","Genre not found.")
+            self._catalog_audit(c,ctx,"delete_genre",name)
             return {"ok":True,"name":name}
     def admin_upload_artwork(self,token,obj):
         _body_fields(obj,("kind","name","data"))
@@ -644,9 +656,10 @@ class CatalogMixin:
         created=False
         try:
             with self.tx() as c:
-                self.catalog_context(c,token,require_admin=True)
+                ctx=self.catalog_context(c,token,require_admin=True)
                 with dest.open("xb") as f:created=True;f.write(cleaned)
                 self._register_asset(c,rel,kind)
+                self._catalog_audit(c,ctx,"upload_artwork",rel)
             return {"ok":True,"path":rel,"kind":kind,"bytes":len(cleaned)}
         except BaseException:
             if created:

@@ -7,12 +7,13 @@ const episodeNeighbours=(episodes,id)=>{const list=Array.isArray(episodes)?episo
 function mount(video,options={}){
  if(!video||video.tagName!=="VIDEO")throw new TypeError("A video element is required");
  if(video.closest(".ag-player"))throw new Error("Player already mounted");
- let context={},pending=false,destroyed=false,tracked=[],listeners=[],wasPlaying=false;
+ let context={},pending=false,destroyed=false,tracked=[],listeners=[],countdownTimer=null;
  const node=(tag,cls,text)=>{let n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
  const wrapper=node("section","ag-player");wrapper.setAttribute("aria-label","Afterglow playback controls");wrapper.tabIndex=0;
  const stage=node("div","ag-stage");video.parentNode.insertBefore(wrapper,video);wrapper.append(stage);stage.append(video);video.controls=false;
  const overlay=node("div","ag-overlay"),stamp=node("div","ag-kicker","AFTERGLOW / SCREENING"),title=node("div","ag-title","Screening"),sub=node("div","ag-description","Silent visual study");
  overlay.append(stamp,title,sub);
+ const countdown=node("div","ag-countdown");countdown.hidden=true;const countdownMessage=node("span","ag-countdown-message");const cancelNext=node("button","ag-button","Cancel");cancelNext.type="button";cancelNext.setAttribute("aria-label","Cancel next episode");countdown.append(countdownMessage,cancelNext);stage.append(countdown);
  const feedback=node("div","ag-feedback");feedback.setAttribute("role","status");feedback.setAttribute("aria-live","polite");
  const center=node("button","ag-center","▶");center.type="button";center.setAttribute("aria-label","Play");stage.append(overlay,center,feedback);
  const panel=node("div","ag-panel"),timeline=node("div","ag-timeline"),elapsed=node("span","ag-time","0:00"),duration=node("span","ag-time","0:00");
@@ -31,6 +32,8 @@ function mount(video,options={}){
  const previous=button(left,"⏮","Previous episode",()=>changeEpisode("previous"));
  const next=button(left,"⏭","Next episode",()=>changeEpisode("next"));
  const skip=button(left,"Skip intro","Skip configured intro",()=>{if(validRange(context.intro,video.duration))seekTo(context.intro.end)});
+ const recap=button(left,"Skip recap","Skip configured recap",()=>{if(validRange(context.recap,video.duration))seekTo(context.recap.end)});
+ const credits=button(left,"Skip credits","Skip configured credits",()=>{if(validRange(context.credits,video.duration))seekTo(context.credits.end)});
  const end=button(left,"Next episode →","Skip configured ending and go to next episode",()=>changeEpisode("next"));
  const speedLabel=node("label","ag-label","Speed"),speed=node("select","ag-select");
  speed.setAttribute("aria-label","Playback speed");
@@ -48,10 +51,10 @@ function mount(video,options={}){
  const nativeReturn=button(wrapper,"Restore Afterglow controls","Restore Afterglow controls",()=>{video.controls=false;wrapper.classList.remove("ag-native");panel.hidden=false;nativeReturn.hidden=true;update()});nativeReturn.hidden=true;
  wrapper.insertBefore(panel,nativeReturn);
  const autoplayLabel=node("label","ag-autoplay","Autoplay next "),autoplay=node("input");autoplay.type="checkbox";autoplayLabel.prepend(autoplay);panel.append(autoplayLabel);
- autoplay.addEventListener("change",()=>{context.autoplay=autoplay.checked;if(options.onAutoplayChange)options.onAutoplayChange(autoplay.checked)});
+ autoplay.addEventListener("change",()=>{context.autoplay=autoplay.checked;if(!context.autoplay)clearCountdown();if(options.onAutoplayChange)options.onAutoplayChange(autoplay.checked)});
  function on(target,type,fn){target.addEventListener(type,fn);listeners.push([target,type,fn])}
  function setContext(nextContext){
-  context={...nextContext};pending=false;title.textContent=context.title||"Screening";sub.textContent=[context.episode?.title,context.hasAudio===true?"":"Silent visual study"].filter(Boolean).join(" · ");
+  clearCountdown();context={...nextContext};pending=false;title.textContent=context.title||"Screening";sub.textContent=[context.episode?.title,context.hasAudio===true?"":"Silent visual study"].filter(Boolean).join(" · ");
   autoplay.checked=!!context.autoplay;
   tracked.forEach(t=>t.remove());tracked=[];
   for(const t of Array.isArray(context.descriptionTracks)?context.descriptionTracks:[]){
@@ -65,7 +68,11 @@ function mount(video,options={}){
   for(let i=0;i<video.textTracks.length;i++){const track=video.textTracks[i];if(track.kind!=="captions"&&track.kind!=="subtitles")continue;let opt=node("option",null,track.label||track.language||"Track "+(i+1));opt.value=String(i);captions.append(opt)}
   captionsLabel.hidden=captions.options.length<=1;captions.value=Array.from(captions.options).some(o=>o.value===old)?old:"-1";selectCaptions();
  }
+ function clearCountdown(){if(countdownTimer!==null)clearInterval(countdownTimer);countdownTimer=null;countdown.hidden=true;}
+ function scheduleNext(){clearCountdown();const initial=context;let seconds=Math.max(1,Math.min(15,Number(context.autoplayCountdown)||5));countdown.hidden=false;countdownMessage.textContent="Next episode in "+seconds+"s";countdownTimer=setInterval(()=>{if(context!==initial||!video.ended||!context.autoplay){clearCountdown();return;}seconds--;countdownMessage.textContent="Next episode in "+seconds+"s";if(seconds<=0){clearCountdown();changeEpisode("next");}},1000);}
+ on(cancelNext,"click",clearCountdown);
  async function changeEpisode(direction){
+  clearCountdown();
   const item=episodeNeighbours(context.episodes,context.episode?.id)[direction];
   if(!item||typeof options.onEpisodeChange!=="function"||pending||destroyed)return;
   pending=true;update();
@@ -90,6 +97,8 @@ function mount(video,options={}){
   previous.disabled=next.disabled=pending;
   autoplayLabel.hidden=!navigation||!neighbours.next;
   skip.hidden=!available||!validRange(context.intro,d)||t<context.intro.start||t>=context.intro.end;
+  recap.hidden=!available||!validRange(context.recap,d)||t<context.recap.start||t>=context.recap.end;
+  credits.hidden=!available||!validRange(context.credits,d)||t<context.credits.start||t>=context.credits.end;
   end.hidden=!available||!navigation||!neighbours.next||!validRange(context.end,d)||t<context.end.start||t>=context.end.end;
   audio.hidden=volume.hidden=context.hasAudio!==true;silent.hidden=context.hasAudio===true;
   audio.textContent=video.muted?"🔇":"🔊";audio.setAttribute("aria-label",video.muted?"Unmute audio":"Mute audio");volume.value=String(video.volume);
@@ -112,11 +121,11 @@ function mount(video,options={}){
  ["loadedmetadata","timeupdate","durationchange","play","pause","ended","seeking","seeked","ratechange","volumechange","emptied","canplay"].forEach(type=>on(video,type,update));
  on(video,"loadstart",()=>status("Loading…"));on(video,"waiting",()=>status("Buffering…"));on(video,"playing",()=>status(""));on(video,"canplay",()=>status(""));
  on(video,"error",()=>{status("Clip could not load. Try reopening the title.");update()});
- on(video,"ended",()=>{status("Screening complete");const endedContext=context;queueMicrotask(()=>{if(context===endedContext&&video.ended&&context.autoplay&&episodeNeighbours(context.episodes,context.episode?.id).next)changeEpisode("next")})});
+ on(video,"ended",()=>{status("Screening complete");const endedContext=context;queueMicrotask(()=>{if(context===endedContext&&video.ended&&context.autoplay&&episodeNeighbours(context.episodes,context.episode?.id).next)scheduleNext()})});on(video,"play",clearCountdown);on(video,"emptied",clearCountdown);
  on(document,"fullscreenchange",update);on(video,"enterpictureinpicture",update);on(video,"leavepictureinpicture",update);
  if(video.textTracks&&typeof video.textTracks.addEventListener==="function"){on(video.textTracks,"addtrack",refreshCaptions);on(video.textTracks,"removetrack",refreshCaptions)}
  setContext({});
- return {setContext,seekTo,toggle,refresh:update,destroy(){destroyed=true;listeners.forEach(([target,type,fn])=>target.removeEventListener(type,fn));tracked.forEach(t=>t.remove());wrapper.parentNode.insertBefore(video,wrapper);wrapper.remove();video.controls=true;}};
+ return {setContext,seekTo,toggle,refresh:update,destroy(){destroyed=true;clearCountdown();listeners.forEach(([target,type,fn])=>target.removeEventListener(type,fn));tracked.forEach(t=>t.remove());wrapper.parentNode.insertBefore(video,wrapper);wrapper.remove();video.controls=true;}};
 }
 const api={mount,clamp,formatTime,validRange,episodeNeighbours};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.AfterglowPlayer=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

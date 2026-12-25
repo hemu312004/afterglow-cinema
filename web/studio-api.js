@@ -27,3 +27,10 @@ export function button(text,handler,cls='button secondary compact'){const x=node
 export function notice(id,message='',kind=''){const box=document.getElementById(id);box.textContent=message;box.className='notice'+(kind?' '+kind:'');box.hidden=!message}
 export function formData(form){return Object.fromEntries(new FormData(form).entries())}
 export async function busy(target,action){if(target.disabled)return;target.disabled=true;try{return await action()}finally{target.disabled=false}}
+
+export async function clearSampleCaches(profileId=null){
+  if(!('caches' in window))return;
+  try{const prefix='afterglow-authorized-sample-v1:';const names=await caches.keys();
+    for(const name of names){if(profileId===null?name.startsWith(prefix):name===prefix+String(profileId))await caches.delete(name);}
+  }catch(_){/* browser may disable CacheStorage; authenticated media stays protected */}
+}

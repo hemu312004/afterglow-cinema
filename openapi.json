@@ -39,12 +39,263 @@
     }
   },
   "info": {
-    "description": "Documented inspected integrated routes; URL version prefix is not implemented. Local loopback only. Response bodies are intentionally broad, schema not exhaustive. No public production API claim.",
+    "description": "Inspected integrated baseline and advanced phase 2 routes; unintegrated engagement/ingest excluded. URL version prefix is not implemented. Local loopback only. Response bodies are intentionally broad, schema not exhaustive. No public production API claim.",
     "title": "Afterglow Cinema local API",
-    "version": "1.0-local"
+    "version": "2.0-local"
   },
   "openapi": "3.0.3",
   "paths": {
+    "/api/account": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Read own persistent account settings, membership, devices and activity",
+        "tags": [
+          "Catalog"
+        ]
+      },
+      "head": {
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Headers only: Read own persistent account settings, membership, devices and activity",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
+    "/api/account/delete": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Must match local application origin.",
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "confirmation": {
+                    "enum": [
+                      "DELETE MY ACCOUNT"
+                    ],
+                    "type": "string"
+                  },
+                  "current_password": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "current_password",
+                  "confirmation"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "csrfHeader": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Permanently remove own persistent account after password and exact confirmation",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
+    "/api/account/devices/revoke": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Must match local application origin.",
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "device_id": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "device_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "csrfHeader": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Revoke another own browser device",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
+    "/api/account/export": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Export own account data; excludes credentials, hashes and raw session secrets",
+        "tags": [
+          "Catalog"
+        ]
+      },
+      "head": {
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Headers only: Export own account data; excludes credentials, hashes and raw session secrets",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
     "/api/account/password": {
       "post": {
         "parameters": [
@@ -113,6 +364,382 @@
         "summary": "Change password and rotate session",
         "tags": [
           "Accounts"
+        ]
+      }
+    },
+    "/api/account/pin": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Must match local application origin.",
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "current_password": {
+                    "type": "string"
+                  },
+                  "pin": {
+                    "nullable": true,
+                    "pattern": "^[0-9]{6}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "current_password",
+                  "pin"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "csrfHeader": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Configure parental PIN after password check; null clears",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
+    "/api/account/sessions/revoke": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Must match local application origin.",
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "session_id": {
+                    "pattern": "^[0-9a-f]{32}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "session_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "csrfHeader": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Revoke another own session by public session ID",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
+    "/api/account/sessions/signout": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Must match local application origin.",
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "scope": {
+                    "enum": [
+                      "others",
+                      "all"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "scope"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "csrfHeader": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Sign out all or other own sessions",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
+    "/api/account/update": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Must match local application origin.",
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "display_name": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "history_enabled": {
+                    "type": "boolean"
+                  },
+                  "locale": {
+                    "enum": [
+                      "en",
+                      "ja",
+                      "hi",
+                      "te",
+                      "es",
+                      "fr",
+                      "de",
+                      "ko",
+                      "zh"
+                    ],
+                    "type": "string"
+                  },
+                  "notifications": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "news": {
+                        "type": "boolean"
+                      },
+                      "security": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "news",
+                      "security"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "display_name",
+                  "email",
+                  "locale",
+                  "notifications",
+                  "history_enabled"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "csrfHeader": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Update account preferences; email is optional information only, no email delivery",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
+    "/api/admin/analytics": {
+      "get": {
+        "description": "Requires administrator role; ordinary users cannot perform this operation.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Read local aggregate analytics of actual stored reports",
+        "tags": [
+          "Admin"
+        ]
+      },
+      "head": {
+        "description": "Requires administrator role; ordinary users cannot perform this operation.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Headers only: Read local aggregate analytics of actual stored reports",
+        "tags": [
+          "Admin"
         ]
       }
     },
@@ -250,6 +877,81 @@
         ]
       }
     },
+    "/api/admin/audit": {
+      "get": {
+        "description": "Requires administrator role; ordinary users cannot perform this operation.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Read bounded local admin audit history",
+        "tags": [
+          "Admin"
+        ]
+      },
+      "head": {
+        "description": "Requires administrator role; ordinary users cannot perform this operation.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Headers only: Read bounded local admin audit history",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
     "/api/admin/catalog": {
       "get": {
         "description": "Requires administrator role; ordinary users cannot perform this operation.",
@@ -302,6 +1004,92 @@
           }
         ],
         "summary": "Headers only: List administrative catalog",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/admin/content/bulk": {
+      "post": {
+        "description": "Requires administrator role; ordinary users cannot perform this operation.",
+        "parameters": [
+          {
+            "description": "Must match local application origin.",
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "action": {
+                    "enum": [
+                      "create",
+                      "update"
+                    ],
+                    "type": "string"
+                  },
+                  "records": {
+                    "items": {
+                      "additionalProperties": true,
+                      "required": [
+                        "kind",
+                        "id"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 20,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "action",
+                  "records"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "csrfHeader": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Create or update 1\u201320 catalog records atomically; registered media only",
         "tags": [
           "Admin"
         ]
@@ -733,6 +1521,465 @@
         ]
       }
     },
+    "/api/admin/ingest/retry": {
+      "post": {
+        "description": "Requires administrator role; ordinary users cannot perform this operation.",
+        "parameters": [
+          {
+            "description": "Must match local application origin.",
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "job_id": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "job_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "csrfHeader": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Retry a failed eligible local processing job",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/admin/ingest/start": {
+      "post": {
+        "description": "Requires administrator role; ordinary users cannot perform this operation.",
+        "parameters": [
+          {
+            "description": "Must match local application origin.",
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "csrfHeader": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Start one bounded pending media processing job",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/admin/ingest/status": {
+      "get": {
+        "description": "Requires administrator role; ordinary users cannot perform this operation.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Private local processing queue, status and retry eligibility",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/admin/ingest/submit": {
+      "post": {
+        "description": "Requires administrator role; ordinary users cannot perform this operation.",
+        "parameters": [
+          {
+            "description": "Must match local application origin.",
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "content_base64": {
+                    "format": "byte",
+                    "maxLength": 2796204,
+                    "type": "string"
+                  },
+                  "filename": {
+                    "type": "string"
+                  },
+                  "rights_confirmed": {
+                    "type": "boolean"
+                  },
+                  "slug": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "filename",
+                  "slug",
+                  "content_base64",
+                  "rights_confirmed"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "csrfHeader": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Upload one rights-confirmed silent MP4 (2 MiB max) for private processing",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/admin/memberships": {
+      "get": {
+        "description": "Requires administrator role; ordinary users cannot perform this operation.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "List simulated account memberships",
+        "tags": [
+          "Admin"
+        ]
+      },
+      "head": {
+        "description": "Requires administrator role; ordinary users cannot perform this operation.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Headers only: List simulated account memberships",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/admin/memberships/cancel": {
+      "post": {
+        "description": "Requires administrator role; ordinary users cannot perform this operation.",
+        "parameters": [
+          {
+            "description": "Must match local application origin.",
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "account_id": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "account_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "csrfHeader": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Cancel simulated membership for account",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/admin/memberships/change": {
+      "post": {
+        "description": "Requires administrator role; ordinary users cannot perform this operation.",
+        "parameters": [
+          {
+            "description": "Must match local application origin.",
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "account_id": {
+                    "type": "integer"
+                  },
+                  "cycle": {
+                    "enum": [
+                      "monthly",
+                      "annual"
+                    ],
+                    "type": "string"
+                  },
+                  "plan": {
+                    "enum": [
+                      "starter",
+                      "standard",
+                      "premium"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "account_id",
+                  "plan",
+                  "cycle"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "csrfHeader": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Change simulated membership for account",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
     "/api/admin/profiles/delete": {
       "post": {
         "description": "Requires administrator role; ordinary users cannot perform this operation.",
@@ -884,6 +2131,88 @@
           }
         ],
         "summary": "Manage profiles update",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/admin/schedule": {
+      "post": {
+        "description": "Requires administrator role; ordinary users cannot perform this operation.",
+        "parameters": [
+          {
+            "description": "Must match local application origin.",
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "available": {
+                    "type": "boolean"
+                  },
+                  "available_from": {
+                    "nullable": true,
+                    "type": "integer"
+                  },
+                  "available_until": {
+                    "nullable": true,
+                    "type": "integer"
+                  },
+                  "title_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title_id",
+                  "available",
+                  "available_from",
+                  "available_until"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "csrfHeader": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Set catalog availability window with UTC seconds or null; release must precede expiration",
         "tags": [
           "Admin"
         ]
@@ -1484,6 +2813,43 @@
         ]
       }
     },
+    "/api/admin/system": {
+      "get": {
+        "description": "Requires administrator role; ordinary users cannot perform this operation.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Actual local process counters and database/media/storage checks",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
     "/api/admin/titles": {
       "post": {
         "description": "Requires administrator role; ordinary users cannot perform this operation.",
@@ -2062,6 +3428,41 @@
           },
           {
             "in": "query",
+            "name": "director",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_rating",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_duration",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_duration",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "sort",
             "schema": {
               "type": "string"
@@ -2154,6 +3555,41 @@
           },
           {
             "in": "query",
+            "name": "director",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_rating",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_duration",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_duration",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "sort",
             "schema": {
               "type": "string"
@@ -2188,6 +3624,146 @@
           }
         ],
         "summary": "Headers only: Query server-side catalog",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
+    "/api/discover": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Discover profile-sensitive rankings, actual local activity and scheduled content",
+        "tags": [
+          "Catalog"
+        ]
+      },
+      "head": {
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Headers only: Discover profile-sensitive rankings, actual local activity and scheduled content",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
+    "/api/discovery/settings": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Must match local application origin.",
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "hover_preview": {
+                    "type": "boolean"
+                  },
+                  "profile_id": {
+                    "type": "integer"
+                  },
+                  "tv_mode": {
+                    "type": "boolean"
+                  },
+                  "ui_language": {
+                    "enum": [
+                      "en",
+                      "ja",
+                      "hi",
+                      "te"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "profile_id",
+                  "ui_language",
+                  "tv_mode",
+                  "hover_preview"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "csrfHeader": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Save UI language, television mode and hover preview settings",
         "tags": [
           "Catalog"
         ]
@@ -2286,7 +3862,11 @@
             "application/json": {
               "schema": {
                 "additionalProperties": false,
-                "properties": {},
+                "properties": {
+                  "device_label": {
+                    "type": "string"
+                  }
+                },
                 "required": [],
                 "type": "object"
               }
@@ -2587,6 +4167,9 @@
               "schema": {
                 "additionalProperties": false,
                 "properties": {
+                  "device_label": {
+                    "type": "string"
+                  },
                   "password": {
                     "type": "string"
                   },
@@ -2750,6 +4333,208 @@
         ]
       }
     },
+    "/api/membership/cancel": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Must match local application origin.",
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "csrfHeader": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Simulate cancellation at period end",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
+    "/api/membership/change": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Must match local application origin.",
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "cycle": {
+                    "enum": [
+                      "monthly",
+                      "annual"
+                    ],
+                    "type": "string"
+                  },
+                  "plan": {
+                    "enum": [
+                      "starter",
+                      "standard",
+                      "premium"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "plan",
+                  "cycle"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "csrfHeader": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Change simulated membership only; no real billing",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
+    "/api/membership/renew": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Must match local application origin.",
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {},
+                "required": [],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "csrfHeader": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Simulate membership renewal only",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
     "/api/password/recover": {
       "post": {
         "parameters": [
@@ -2884,6 +4669,96 @@
         "summary": "Rotate account recovery code",
         "tags": [
           "Accounts"
+        ]
+      }
+    },
+    "/api/playback/event": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Must match local application origin.",
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "event": {
+                    "enum": [
+                      "play",
+                      "pause",
+                      "seek",
+                      "buffer_start",
+                      "buffer_end",
+                      "error",
+                      "startup"
+                    ],
+                    "type": "string"
+                  },
+                  "profile_id": {
+                    "type": "integer"
+                  },
+                  "title_id": {
+                    "type": "string"
+                  },
+                  "value_ms": {
+                    "maximum": 120000,
+                    "minimum": 0,
+                    "nullable": true,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "profile_id",
+                  "title_id",
+                  "event"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "csrfHeader": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Record client-reported playback diagnostics; optional milliseconds only for startup",
+        "tags": [
+          "Catalog"
         ]
       }
     },
@@ -3047,6 +4922,11 @@
               "schema": {
                 "additionalProperties": false,
                 "properties": {
+                  "pin": {
+                    "nullable": true,
+                    "pattern": "^[0-9]{6}$",
+                    "type": "string"
+                  },
                   "profile_id": {
                     "type": "integer"
                   }
@@ -3252,6 +5132,77 @@
         ]
       }
     },
+    "/api/progress/remove": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Must match local application origin.",
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "profile_id": {
+                    "type": "integer"
+                  },
+                  "title_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title_id",
+                  "profile_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "csrfHeader": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Remove title viewing progress and associated viewing telemetry",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
     "/api/rate": {
       "post": {
         "parameters": [
@@ -3410,6 +5361,81 @@
         ]
       }
     },
+    "/api/recommendation/feedback": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Must match local application origin.",
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "profile_id": {
+                    "type": "integer"
+                  },
+                  "title_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title_id",
+                  "profile_id",
+                  "enabled"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "csrfHeader": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Hide or restore a recommendation for active profile",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
     "/api/recommendations": {
       "get": {
         "responses": {
@@ -3505,6 +5531,41 @@
           },
           {
             "in": "query",
+            "name": "director",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_rating",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_duration",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_duration",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "sort",
             "schema": {
               "type": "string"
@@ -3591,6 +5652,41 @@
           {
             "in": "query",
             "name": "actor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "director",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_rating",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_duration",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_duration",
             "schema": {
               "type": "string"
             }
@@ -3973,6 +6069,132 @@
         ]
       }
     },
+    "/api/search/trending": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Read actual permitted aggregated search trends",
+        "tags": [
+          "Catalog"
+        ]
+      },
+      "head": {
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Headers only: Read actual permitted aggregated search trends",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
+    "/api/seasons/watched": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Must match local application origin.",
+            "in": "header",
+            "name": "Origin",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "profile_id": {
+                    "type": "integer"
+                  },
+                  "season_id": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "season_id",
+                  "profile_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "csrfHeader": [],
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Mark permitted season titles watched for the active profile",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
     "/api/series/{id}": {
       "get": {
         "parameters": [
@@ -4147,6 +6369,9 @@
               "schema": {
                 "additionalProperties": false,
                 "properties": {
+                  "device_label": {
+                    "type": "string"
+                  },
                   "password": {
                     "type": "string"
                   },
@@ -4191,6 +6416,125 @@
         "summary": "Create viewer account",
         "tags": [
           "Accounts"
+        ]
+      }
+    },
+    "/api/stream/{title_id}": {
+      "get": {
+        "description": "Requires active session and title permission. Grant expires in 600 seconds or on server restart, profile switch, logout or session revocation. Renditions are limited to current membership. The returned master and variants contain relative signed media paths; no DRM/CDN claim.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "title_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "duration": {
+                      "type": "number"
+                    },
+                    "grant_expires_in": {
+                      "type": "integer"
+                    },
+                    "master": {
+                      "type": "string"
+                    },
+                    "offlineSample": {
+                      "type": "boolean"
+                    },
+                    "source_sha256": {
+                      "type": "string"
+                    },
+                    "variants": {
+                      "items": {
+                        "properties": {
+                          "average_bandwidth": {
+                            "type": "integer"
+                          },
+                          "bandwidth": {
+                            "type": "integer"
+                          },
+                          "height": {
+                            "type": "integer"
+                          },
+                          "mp4": {
+                            "type": "string"
+                          },
+                          "playlist": {
+                            "type": "string"
+                          },
+                          "width": {
+                            "type": "integer"
+                          }
+                        },
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Authorize a visible title, return short-lived profile/session-bound adaptive media grant",
+        "tags": [
+          "Catalog"
+        ]
+      },
+      "head": {
+        "description": "Requires active session and title permission. Grant expires in 600 seconds or on server restart, profile switch, logout or session revocation. Renditions are limited to current membership. The returned master and variants contain relative signed media paths; no DRM/CDN claim.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "title_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Headers only: Authorize a visible title, return short-lived profile/session-bound adaptive media grant",
+        "tags": [
+          "Catalog"
         ]
       }
     },
@@ -4622,6 +6966,540 @@
         },
         "security": [],
         "summary": "Headers only: Local artwork",
+        "tags": [
+          "Media"
+        ]
+      }
+    },
+    "/assets/streams/{slug}/master.m3u8": {
+      "get": {
+        "description": "Current session cookie AND valid grant required. Membership/profile/title permissions rechecked on each request; signed grant is not standalone bearer authorization.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Returned by authorized stream route; sensitive ephemeral token, do not log.",
+            "in": "query",
+            "name": "grant",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]{1,12}[.][a-f0-9]{64}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.apple.mpegurl": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Filtered HLS master playlist with expiring grant on each child",
+        "tags": [
+          "Media"
+        ]
+      },
+      "head": {
+        "description": "Current session cookie AND valid grant required. Membership/profile/title permissions rechecked on each request; signed grant is not standalone bearer authorization.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Returned by authorized stream route; sensitive ephemeral token, do not log.",
+            "in": "query",
+            "name": "grant",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]{1,12}[.][a-f0-9]{64}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Headers only: Filtered HLS master playlist with expiring grant on each child",
+        "tags": [
+          "Media"
+        ]
+      }
+    },
+    "/assets/streams/{slug}/{quality}/clip.mp4": {
+      "get": {
+        "description": "Current session cookie AND valid grant required. Membership/profile/title permissions rechecked on each request; signed grant is not standalone bearer authorization.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Range",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "quality",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]{3}p$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Returned by authorized stream route; sensitive ephemeral token, do not log.",
+            "in": "query",
+            "name": "grant",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]{1,12}[.][a-f0-9]{64}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "video/mp4": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "206": {
+            "content": {
+              "video/mp4": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Partial video content",
+            "headers": {
+              "Accept-Ranges": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Range": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "416": {
+            "description": "Invalid or unsatisfiable range",
+            "headers": {
+              "Content-Range": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Authorized progressive rendition with byte-range seeking",
+        "tags": [
+          "Media"
+        ]
+      },
+      "head": {
+        "description": "Current session cookie AND valid grant required. Membership/profile/title permissions rechecked on each request; signed grant is not standalone bearer authorization.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Range",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "quality",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]{3}p$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Returned by authorized stream route; sensitive ephemeral token, do not log.",
+            "in": "query",
+            "name": "grant",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]{1,12}[.][a-f0-9]{64}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "206": {
+            "description": "Partial video content",
+            "headers": {
+              "Accept-Ranges": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Range": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "416": {
+            "description": "Invalid or unsatisfiable range",
+            "headers": {
+              "Content-Range": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Headers only: Authorized progressive rendition with byte-range seeking",
+        "tags": [
+          "Media"
+        ]
+      }
+    },
+    "/assets/streams/{slug}/{quality}/index.m3u8": {
+      "get": {
+        "description": "Current session cookie AND valid grant required. Membership/profile/title permissions rechecked on each request; signed grant is not standalone bearer authorization.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "quality",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]{3}p$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Returned by authorized stream route; sensitive ephemeral token, do not log.",
+            "in": "query",
+            "name": "grant",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]{1,12}[.][a-f0-9]{64}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.apple.mpegurl": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Authorized HLS media playlist with expiring segment grants",
+        "tags": [
+          "Media"
+        ]
+      },
+      "head": {
+        "description": "Current session cookie AND valid grant required. Membership/profile/title permissions rechecked on each request; signed grant is not standalone bearer authorization.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "quality",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]{3}p$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Returned by authorized stream route; sensitive ephemeral token, do not log.",
+            "in": "query",
+            "name": "grant",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]{1,12}[.][a-f0-9]{64}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Headers only: Authorized HLS media playlist with expiring segment grants",
+        "tags": [
+          "Media"
+        ]
+      }
+    },
+    "/assets/streams/{slug}/{quality}/{segment}": {
+      "get": {
+        "description": "Current session cookie AND valid grant required. Membership/profile/title permissions rechecked on each request; signed grant is not standalone bearer authorization.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "quality",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]{3}p$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "segment",
+            "required": true,
+            "schema": {
+              "pattern": "^seg[0-9]{3}[.]ts$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Returned by authorized stream route; sensitive ephemeral token, do not log.",
+            "in": "query",
+            "name": "grant",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]{1,12}[.][a-f0-9]{64}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "video/mp2t": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Authorized HLS .ts segment listed in generated playlist",
+        "tags": [
+          "Media"
+        ]
+      },
+      "head": {
+        "description": "Current session cookie AND valid grant required. Membership/profile/title permissions rechecked on each request; signed grant is not standalone bearer authorization.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "quality",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]{3}p$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "segment",
+            "required": true,
+            "schema": {
+              "pattern": "^seg[0-9]{3}[.]ts$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Returned by authorized stream route; sensitive ephemeral token, do not log.",
+            "in": "query",
+            "name": "grant",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]{1,12}[.][a-f0-9]{64}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error; status depends on failure (validation, auth, permission, rate limit, storage)"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Headers only: Authorized HLS .ts segment listed in generated playlist",
         "tags": [
           "Media"
         ]
