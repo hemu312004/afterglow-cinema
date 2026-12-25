@@ -12,7 +12,7 @@ class DiscoveryPatchHTTP(unittest.TestCase):
             base=f'http://127.0.0.1:{server.server_address[1]}'
             try:
                 c=Client(base)
-                html,_=c.req('/',raw=True);self.assertIn(b'/discovery.js',html)
+                html,_=c.req('/',raw=True);self.assertIn(b'/discovery.js',html);self.assertIn(b'NETFLIX CLONE',html);self.assertNotIn(b'filterDuration',html)
                 js,_=c.req('/discovery.js',raw=True);self.assertIn(b'AfterglowDiscovery',js)
                 css,_=c.req('/discovery.css',raw=True);self.assertIn(b'hover-preview',css)
                 me=c.req('/api/guest',{},status=201);pid=me['active_profile']

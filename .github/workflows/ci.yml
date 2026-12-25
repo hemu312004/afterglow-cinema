@@ -28,5 +28,5 @@ jobs:
           for f in web/studio-api.js web/account.js web/account-settings.js web/admin.js; do node --input-type=module --check < "$f"; done
       - name: Integrated regression
         run: |
-          python -m unittest -v test_accounts test_advanced test_master_http test_stream_http test_master_discovery_patch test_enterprise_http test_afterglow_ops test_media
+          python -m unittest -v test_accounts test_advanced test_locale_migration test_master_http test_stream_http test_master_discovery_patch test_master_ui_audit test_enterprise_http test_afterglow_ops test_media
           python -m unittest discover -s tests -v

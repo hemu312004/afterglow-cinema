@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Afterglow Cinema account and profiles"><title>Your account | Afterglow Cinema</title><link rel="stylesheet" href="/studio.css"><script type="module" src="/account.js"></script><script type="module" src="/account-settings.js"></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="NETFLIX CLONE account and profiles"><title>Your account | NETFLIX CLONE</title><link rel="stylesheet" href="/studio.css"><script type="module" src="/account.js"></script><script type="module" src="/account-settings.js"></script></head>
 <body class="account-page">
 <a class="skip" href="#main">Skip to content</a>
-<header class="topbar"><a class="brand" href="/"><span class="brand-glyph" aria-hidden="true">A</span><span>AFTERGLOW <small>CINEMA</small></span></a><a class="link" href="/">Back to cinema <span aria-hidden="true">↗</span></a></header>
+<header class="topbar"><a class="brand" href="/"><span>NETFLIX CLONE <small>Local account</small></span></a><a class="link" href="/">Back to cinema <span aria-hidden="true">↗</span></a></header>
 <main id="main" class="account-wrap">
-<section class="account-art" aria-label="Afterglow Cinema"><div><span class="eyebrow">A place for curious minds</span><h1>Every story<br>has a glow.</h1><p>Discover original fictional worlds. Make a space that's yours.</p></div></section>
+<section class="account-art" aria-label="NETFLIX CLONE"><div><span class="eyebrow">A place for curious minds</span><h1>Every story<br>has a glow.</h1><p>Discover original fictional worlds. Make a space that's yours.</p></div></section>
 <section class="account-panel">
 <div id="session-status" class="notice" role="status">Checking your session…</div><div id="message" class="notice" role="alert" hidden></div>
 <div id="auth-shell" hidden>
-<p class="eyebrow">Your screening room</p><h2 id="auth-title" tabindex="-1">Welcome back.</h2>
-<p class="muted" id="auth-description">Sign in to your Afterglow account.</p>
+<p class="eyebrow">Local account</p><h2 id="auth-title" tabindex="-1">Welcome back.</h2>
+<p class="muted" id="auth-description">Sign in with your local application account.</p>
 <div class="tabs" aria-label="Account actions"><button class="tab active" data-view="login" type="button">Sign in</button><button class="tab" data-view="signup" type="button">Create account</button><button class="tab" data-view="recover" type="button">Reset password</button></div>
 <form id="login-form" class="form">
 <label>Username<input name="username" autocomplete="username" required maxlength="32" pattern="[A-Za-z][A-Za-z0-9_\-]{2,31}"></label>
@@ -71,7 +71,7 @@
 </div></div>
 </section>
 
-<p class="fine footnote">Independent portfolio cinema with original, fictional content. Use unique demo credentials, not passwords from other services.</p>
+<p class="fine footnote">Independent portfolio cinema with original, fictional content. Use a unique local username and password, never actual Netflix credentials. Unofficial independent portfolio demo. Not affiliated with Netflix.</p>
 </section>
 </main>
 <dialog id="profile-dialog" aria-labelledby="profile-heading"><form id="profile-form" class="form"><p class="eyebrow">Make it yours</p><h2 id="profile-heading">Add profile</h2><input type="hidden" name="profile_id"><label id="profile-name-label">Profile name<input name="name" maxlength="24" required autocomplete="off"></label><label>Avatar<select name="color" required></select></label><label class="check"><input type="checkbox" name="kids"> Kids profile</label><p class="fine">Kids mode limits the available catalog to age-appropriate content.</p><div class="actions"><button type="submit" class="button primary">Save profile</button><button class="button quiet" type="button" data-close="profile-dialog">Cancel</button></div><div class="notice error" id="profile-error" role="alert" hidden></div></form></dialog>

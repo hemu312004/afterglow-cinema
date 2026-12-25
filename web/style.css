@@ -163,3 +163,45 @@
 .account-link{display:inline-flex;margin:12px 0;text-decoration:none}.profile-menu a.profile-option{display:block;text-decoration:none}.profile-menu [hidden]{display:none!important}.episode-season{margin:24px 0}.episode-card{display:flex;align-items:center;gap:14px;width:100%;margin:9px 0;padding:9px;text-align:left}.episode-card img{width:128px;aspect-ratio:16/9;object-fit:cover;border-radius:5px}.episode-card span:last-child{margin-left:auto;white-space:nowrap}.episode-card span{min-width:0;overflow-wrap:anywhere}
 /* Public six-width detail fix mirrored for the same local artwork/dialog class names. */
 .detail-dialog #detailBody,.detail-dialog .detail-art.rich-detail,.detail-dialog .detail-art-content,.detail-dialog .detail-info{width:100%;max-width:100%;min-width:0}.detail-dialog .detail-art.rich-detail{width:100%;aspect-ratio:16/9;min-height:0}.detail-dialog .hero-buttons{display:flex;flex-wrap:wrap;gap:9px;max-width:100%;min-width:0}.detail-dialog .hero-buttons .primary,.detail-dialog .hero-buttons .secondary{max-width:100%;min-width:0;white-space:normal}@media(max-width:700px){.detail-dialog .detail-art.rich-detail{aspect-ratio:auto;min-height:240px;height:auto}.detail-dialog .detail-art-content{padding:15px}.detail-dialog .hero-buttons{gap:7px}.detail-dialog .detail-info{padding:15px}}@media(max-width:420px){.detail-dialog .detail-info .poster-grid{grid-template-columns:minmax(0,1fr);margin:0}.detail-dialog .detail-info .card-actions{flex-wrap:wrap}.detail-dialog .detail-info .card-body{padding:10px}.detail-dialog .rich-detail h2{font-size:clamp(23px,7vw,30px)}}
+/* Text-only original wordmark and accessible compact Netflix-inspired scale. */
+:root{--red:#e50914;--red-deep:#a01018}#appScreen .header .brand,.chooser-brand,.login-form .brand{color:#e50914}
+#appScreen .header nav{min-width:0;overflow-x:auto;scrollbar-width:none}
+#appScreen .header-actions{flex-shrink:0}
+#appScreen .rail{grid-auto-columns:calc((100% - 4*10px)/5)}
+@media(max-width:1050px){#appScreen .rail{grid-auto-columns:clamp(170px,29vw,290px)}}
+@media(max-width:700px){#appScreen .rail{grid-auto-columns:43vw}#appScreen .header-actions{gap:8px}}
+@media(max-width:430px){#appScreen .header .brand{font-size:13px;letter-spacing:-.35px;color:#ff656b}#appScreen .header-actions{gap:4px}#appScreen .search-label{padding:6px}#appScreen .search-label:focus-within input,#appScreen .search-label:has(input:not(:placeholder-shown)) input{width:58px}#appScreen .header .brand small{font-size:7px}}
+
+/* True narrow viewport: keep the top row single-line even when search is focused;
+   display readable card actions in-flow instead of cropping a tiny hover overlay. */
+@media(max-width:430px){
+ #appScreen .header,#appScreen .header.scrolled{flex-wrap:nowrap;padding-left:8px;padding-right:8px;gap:4px}
+ #appScreen .header .brand{font-size:12px;flex:none}
+ #appScreen .header-actions{flex:1 1 auto;min-width:0;justify-content:flex-end;gap:3px;margin-left:auto}
+ #appScreen .profile-btn{padding:2px;gap:0}
+ #appScreen .profile-btn .header-smile{width:30px;height:30px;border-radius:6px}
+ #appScreen .profile-btn .header-smile::before{left:8px;top:9px;width:4px;height:4px;box-shadow:10px 0 white}
+ #appScreen .profile-btn .header-smile::after{left:8px;top:14px;width:14px;height:8px;border-bottom-width:2px}
+ #appScreen .profile-btn>span:last-child{display:none}
+ #appScreen .search-label{padding:5px}
+ #appScreen .search-label:focus-within input,#appScreen .search-label:has(input:not(:placeholder-shown)) input{width:clamp(42px,calc(100vw - 306px),80px);font-size:12px}
+ #appScreen .filter-toggle{padding:5px 6px}
+ #appScreen .notification-btn{padding:5px 6px;font-size:14px}
+}
+@media(max-width:700px){
+ #appScreen .card-body{position:relative;opacity:1;transform:none;pointer-events:auto;background:#202020;border-radius:0;padding:8px}
+ #appScreen .card:hover .card-body,#appScreen .card:focus-within .card-body{pointer-events:auto}
+ #appScreen .card-title{white-space:normal;overflow-wrap:anywhere;font-size:14px}
+ #appScreen .card-meta{font-size:11px;flex-wrap:wrap}
+ #appScreen .card-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #appScreen .mini{white-space:normal;font-size:11px;min-height:32px;padding:4px}
+}
+
+/* At the smallest widths, expanded search becomes a full-width field below nav
+   instead of squeezing input text between the wordmark and profile controls. */
+@media(max-width:430px){
+ #appScreen .search-label:focus-within input,#appScreen .search-label:has(input:not(:placeholder-shown)) input{position:fixed;top:102px;left:12px;right:12px;width:calc(100% - 24px);min-width:0;height:40px;padding:8px 12px;opacity:1;background:#242424;border:1px solid #8d8d8d;border-radius:6px;box-sizing:border-box;z-index:35;color:#fff;caret-color:#fff;outline-offset:2px}
+ #appScreen .suggestion-panel{position:fixed;left:12px;right:12px;top:146px;width:auto;max-width:none;max-height:45vh;overflow:auto;z-index:36}
+ #appScreen:has(.search-label:focus-within) #hero[hidden]+.content,#appScreen:has(.search-label input:not(:placeholder-shown)) #hero[hidden]+.content{padding-top:167px}
+ #appScreen:has(.search-label:focus-within) #hero:not([hidden]) .hero-inner{padding-top:175px}
+}

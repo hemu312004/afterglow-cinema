@@ -9,8 +9,8 @@ export async function api(path,{method='GET',body,signal}={}){
   if(body!==undefined)headers['Content-Type']='application/json';
   if(!['GET','HEAD'].includes(method)&&!publicWrites.has(path)&&session.csrf)headers['X-CSRF-Token']=session.csrf;
   let response;
-  try{response=await fetch(path,{method,headers,credentials:'same-origin',body:body===undefined?undefined:JSON.stringify(body),signal,cache:'no-store'})}catch(err){if(err.name==='AbortError')throw err;throw new ApiError('Cannot reach Afterglow. Check that the local server is running.')}
-  let result={};try{result=await response.json()}catch{if(response.ok&&response.status!==204)throw new ApiError('Invalid response from Afterglow',response.status)}
+  try{response=await fetch(path,{method,headers,credentials:'same-origin',body:body===undefined?undefined:JSON.stringify(body),signal,cache:'no-store'})}catch(err){if(err.name==='AbortError')throw err;throw new ApiError('Cannot reach the local application. Check that the local server is running.')}
+  let result={};try{result=await response.json()}catch{if(response.ok&&response.status!==204)throw new ApiError('Invalid response from the local application',response.status)}
   if(!response.ok)throw new ApiError(result.error?.message || result.message || ('Request failed ('+response.status+')'),response.status,result.error?.code || 'request_failed');
   return result;
 }

@@ -1,4 +1,4 @@
-AFTERGLOW CINEMA | Local full-stack edition
+NETFLIX CLONE | Local full-stack edition
 
 1. Extract this entire archive to one folder.
 2. Windows: open start_windows.bat (Python 3.10+ needs to be available).

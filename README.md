@@ -1,8 +1,8 @@
-# Afterglow Cinema — integrated streaming platform
+# NETFLIX CLONE — integrated streaming platform
 
-An independent Netflix-style streaming portfolio project. The authenticated local application uses original Afterglow branding and a real Python/SQLite backend. Its public browser-only counterpart is available free at https://hemu312004.github.io/afterglow-cinema/ and does not provide remote accounts or server persistence.
+An independent Netflix-style streaming portfolio project. Unofficial independent portfolio demo. Not affiliated with Netflix. The local application uses its own real Python/SQLite backend; never enter an actual Netflix password. Its public browser-only counterpart is available free at https://hemu312004.github.io/afterglow-cinema/ and does not provide remote accounts or server persistence.
 
-This media library contains **24 distinct eight-second original silent previews** (12 original animations and 12 silent photographic motion edits), 48 licensed photographs, descriptive English WebVTT captions, 3 original anthology series with 2 seasons and 4 distinct episodes each, and 12 standalone previews. It is not a library of commercial movies or television episodes.
+This media library contains **24 distinct eight-second original silent previews** (12 original animations and 12 silent photographic motion edits), 48 licensed photographs, English and eight translated metadata collections, descriptive English WebVTT captions, 3 original anthology series with 2 seasons and 4 distinct episodes each, and 12 standalone previews. It is not a library of commercial movies or television episodes.
 
 ## Run locally
 
@@ -40,7 +40,7 @@ python build_ladders.py web/assets/clips media-streams
 
 Run:
 ```bash
-python -m unittest -v test_accounts test_advanced test_master_http test_stream_http test_master_discovery_patch test_enterprise_http test_afterglow_ops test_media
+python -m unittest -v test_accounts test_advanced test_locale_migration test_master_http test_stream_http test_master_discovery_patch test_master_ui_audit test_enterprise_http test_afterglow_ops test_media
 python -m unittest discover -s tests -v
 node --check web/app.js
 ```

@@ -1,4 +1,4 @@
-# Afterglow Cinema: Local reliability and release checklist
+# NETFLIX CLONE: Local reliability and release checklist
 
 **Local-only**. No public service, persistent cloud storage, payment provider, CDN, real live broadcasts or commercial media are configured. No fake admin credentials. The existing stdlib server deliberately binds to loopback; never expose it directly.
 

@@ -11,7 +11,7 @@ from accounts import (AccountStore,APIError,fail,digest,password_hash,PBKDF2_ROU
                       TOKEN_RE,ALLOWED_PROFILE_NAMES,ALLOWED_PROFILE_COLORS,MAX_PROFILES,
                       boolval,valid_pid,normalize_profile,normalize_username,validate_login_password)
 
-ADV_VERSION=1
+ADV_VERSION=2
 _DEVICE_LABEL=ContextVar('afterglow_device_label', default='Browser session')
 LOCALES={"en","ja","hi","te","es","fr","de","ko","zh"}
 PLANS={
@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS ag_account_details(
 );
 CREATE TABLE IF NOT EXISTS ag_profile_ui(
  profile_id INTEGER PRIMARY KEY REFERENCES ag_profiles(id) ON DELETE CASCADE,
- ui_language TEXT NOT NULL DEFAULT 'en' CHECK(ui_language IN('en','ja','hi','te')),
+ ui_language TEXT NOT NULL DEFAULT 'en' CHECK(ui_language IN('en','ja','hi','te','es','ko','fr','de')),
  tv_mode INTEGER NOT NULL DEFAULT 0 CHECK(tv_mode IN(0,1)),
  hover_preview INTEGER NOT NULL DEFAULT 1 CHECK(hover_preview IN(0,1))
 );
@@ -93,7 +93,19 @@ class AdvancedAccountStore(AccountStore):
                 version=c.execute("SELECT MAX(version) FROM ag_advanced_migrations").fetchone()[0]
                 if version is not None and version>ADV_VERSION:fail(503,"schema","Unsupported advanced account database.")
             c.executescript("BEGIN IMMEDIATE;\n"+SCHEMA+"\nCOMMIT;")
-        with self.tx() as c:c.execute("INSERT OR IGNORE INTO ag_advanced_migrations VALUES(?,?)",(ADV_VERSION,self.now()))
+        with self.tx() as c:
+            ddl=c.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='ag_profile_ui'").fetchone()[0]
+            if "'es'" not in ddl:
+                # Rebuild only the child-table CHECK constraint, retaining every existing preference.
+                c.execute("""CREATE TABLE ag_profile_ui_v2(
+                    profile_id INTEGER PRIMARY KEY REFERENCES ag_profiles(id) ON DELETE CASCADE,
+                    ui_language TEXT NOT NULL DEFAULT 'en' CHECK(ui_language IN('en','ja','hi','te','es','ko','fr','de')),
+                    tv_mode INTEGER NOT NULL DEFAULT 0 CHECK(tv_mode IN(0,1)),
+                    hover_preview INTEGER NOT NULL DEFAULT 1 CHECK(hover_preview IN(0,1)))""")
+                c.execute("INSERT INTO ag_profile_ui_v2 SELECT profile_id,ui_language,tv_mode,hover_preview FROM ag_profile_ui")
+                c.execute("DROP TABLE ag_profile_ui")
+                c.execute("ALTER TABLE ag_profile_ui_v2 RENAME TO ag_profile_ui")
+            c.execute("INSERT OR IGNORE INTO ag_advanced_migrations VALUES(?,?)",(ADV_VERSION,self.now()))
     def me_data(self,c,session):
         result=super().me_data(c,session)
         for p in result["profiles"]:
@@ -101,7 +113,7 @@ class AdvancedAccountStore(AccountStore):
             p.update(ui_language=row["ui_language"] if row else "en",tv_mode=bool(row["tv_mode"]) if row else False,hover_preview=bool(row["hover_preview"]) if row else True)
         return result
     def discovery_settings(self,token,profile_id,ui_language,tv_mode,hover_preview):
-        if not isinstance(ui_language,str) or ui_language not in ("en","ja","hi","te"):fail(422,"ui_language","Unsupported UI language.")
+        if not isinstance(ui_language,str) or ui_language not in ("en","ja","hi","te","es","ko","fr","de"):fail(422,"ui_language","Unsupported UI language.")
         tv=boolval(tv_mode,"tv_mode");hover=boolval(hover_preview,"hover_preview")
         with self.tx() as c:
             ctx=self.require_active_profile(c,token,profile_id)

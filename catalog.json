@@ -12,7 +12,16 @@
     "clip": "clips/mile-79.mp4",
     "featured": true,
     "format": "Series concept",
-    "localizations": {},
+    "localizations": {
+      "es": {
+        "title": "La milla 79 de ninguna parte",
+        "description": "Un conductor solitario recorre una carretera imposible por un desierto cuyo horizonte no deja de cambiar."
+      },
+      "te": {
+        "title": "ఎక్కడా లేని 79వ మైలు",
+        "description": "ఎప్పటికప్పుడు దిగంతం మారుతూ ఉండే ఎడారిలో ఒంటరి డ్రైవర్ అసాధ్యమైన ఒక రహదారిని అనుసరిస్తాడు."
+      }
+    },
     "media_kind": "Original animated motion study"
   },
   {
@@ -28,7 +37,16 @@
     "clip": "clips/glass-tides.mp4",
     "featured": false,
     "format": "Film concept",
-    "localizations": {},
+    "localizations": {
+      "es": {
+        "title": "Mareas bajo el cristal",
+        "description": "Un farero registra los ritmos tranquilos de una isla mientras el mar comienza a revelar recuerdos olvidados."
+      },
+      "te": {
+        "title": "గాజు కింద అలలు",
+        "description": "సముద్రం మరచిపోయిన జ్ఞాపకాలను బయటపెడుతుండగా, ఒక లైట్‌హౌస్ సంరక్షకుడు ద్వీపంలోని నిశ్శబ్ద లయలను నమోదు చేస్తాడు."
+      }
+    },
     "media_kind": "Original animated motion study"
   },
   {
@@ -44,7 +62,16 @@
     "clip": "clips/dust-observatory.mp4",
     "featured": false,
     "format": "Series concept",
-    "localizations": {},
+    "localizations": {
+      "es": {
+        "title": "El observatorio de polvo",
+        "description": "Un observatorio abandonado envía una única señal anómala desde un cielo lejano e inexplorado."
+      },
+      "te": {
+        "title": "ధూళి పరిశీలనశాల",
+        "description": "పాడుబడిన ఖగోళ పరిశీలనశాల దూరంగా ఉన్న, ఇంకా గుర్తించని ఆకాశం నుంచి ఒక అసాధారణ సంకేతాన్ని పంపుతుంది."
+      }
+    },
     "media_kind": "Original animated motion study"
   },
   {
@@ -60,7 +87,16 @@
     "clip": "clips/orbit-nine.mp4",
     "featured": false,
     "format": "Film concept",
-    "localizations": {},
+    "localizations": {
+      "es": {
+        "title": "Cartas desde la órbita nueve",
+        "description": "Un mensajero a bordo de una estación orbital silenciosa descubre correspondencia dirigida a alguien que no existe."
+      },
+      "te": {
+        "title": "తొమ్మిదవ కక్ష్య నుంచి ఉత్తరాలు",
+        "description": "నిశ్శబ్ద కక్ష్యా కేంద్రంలో పనిచేసే సందేశవాహకుడు అసలు లేని వ్యక్తికి రాసిన ఉత్తరాలను కనుగొంటాడు."
+      }
+    },
     "media_kind": "Original animated motion study"
   },
   {
@@ -76,7 +112,16 @@
     "clip": "clips/harbor-unsaid.mp4",
     "featured": false,
     "format": "Series concept",
-    "localizations": {},
+    "localizations": {
+      "es": {
+        "title": "El puerto de lo no dicho",
+        "description": "Dos desconocidos se encuentran en una terminal de ferris cubierta de niebla e intercambian recuerdos en lugar de nombres."
+      },
+      "te": {
+        "title": "చెప్పని మాటల నౌకాశ్రయం",
+        "description": "పొగమంచుతో కమ్ముకున్న ఫెర్రీ కేంద్రంలో ఇద్దరు అపరిచితులు కలుసుకుని పేర్లకు బదులు జ్ఞాపకాలను పంచుకుంటారు."
+      }
+    },
     "media_kind": "Original animated motion study"
   },
   {
@@ -92,7 +137,16 @@
     "clip": "clips/clockwork-orchard.mp4",
     "featured": false,
     "format": "Film concept",
-    "localizations": {},
+    "localizations": {
+      "es": {
+        "title": "El huerto de relojería",
+        "description": "El aprendiz de un inventor sigue un rastro de flores mecánicas hasta el interior de un invernadero misterioso."
+      },
+      "te": {
+        "title": "యాంత్రిక పండ్ల తోట",
+        "description": "ఒక ఆవిష్కర్త శిష్యుడు యాంత్రిక పువ్వుల జాడను అనుసరిస్తూ రహస్యమైన గాజు గృహంలోకి వెళ్తాడు."
+      }
+    },
     "media_kind": "Original animated motion study"
   },
   {
@@ -108,7 +162,16 @@
     "clip": "clips/mothlight.mp4",
     "featured": false,
     "format": "Series concept",
-    "localizations": {},
+    "localizations": {
+      "fr": {
+        "title": "L’hôtel des papillons de nuit",
+        "description": "Dans un hôtel isolé au bord d’une route, un employé de nuit découvre que chaque chambre est éclairée par une version différente du passé."
+      },
+      "pt": {
+        "title": "Hotel Luz de Mariposa",
+        "description": "Num hotel remoto à beira da estrada, um funcionário noturno percebe que cada quarto é iluminado por uma versão diferente do passado."
+      }
+    },
     "media_kind": "Original animated motion study"
   },
   {
@@ -124,7 +187,16 @@
     "clip": "clips/map-rain.mp4",
     "featured": false,
     "format": "Film concept",
-    "localizations": {},
+    "localizations": {
+      "fr": {
+        "title": "Une carte de pluie",
+        "description": "Une cartographe redécouvre les contours de sa ville natale au fil des orages, des lampadaires et de petits gestes de bonté."
+      },
+      "pt": {
+        "title": "Um mapa de chuva",
+        "description": "Uma cartógrafa aprende a forma da sua cidade natal através das tempestades, das luzes das ruas e de pequenos atos de bondade."
+      }
+    },
     "media_kind": "Original animated motion study"
   },
   {
@@ -140,7 +212,16 @@
     "clip": "clips/violet-snow.mp4",
     "featured": false,
     "format": "Series concept",
-    "localizations": {},
+    "localizations": {
+      "fr": {
+        "title": "Sous la neige violette",
+        "description": "Une expédition traverse une crête violette et silencieuse pour restituer un objet à l’endroit où il a été découvert."
+      },
+      "pt": {
+        "title": "Sob a neve violeta",
+        "description": "Uma expedição atravessa uma crista violeta e silenciosa para devolver um objeto ao lugar onde foi encontrado."
+      }
+    },
     "media_kind": "Original animated motion study"
   },
   {
@@ -156,7 +237,16 @@
     "clip": "clips/atlas-silence.mp4",
     "featured": false,
     "format": "Film concept",
-    "localizations": {},
+    "localizations": {
+      "fr": {
+        "title": "L’atlas du silence",
+        "description": "Une bibliothécaire découvre un livre de cartes vierges qui se remplissent peu à peu de lieux qu’elle n’a jamais visités."
+      },
+      "pt": {
+        "title": "O atlas do silêncio",
+        "description": "Uma bibliotecária encontra um livro de mapas vazios que se enchem lentamente de lugares onde nunca esteve."
+      }
+    },
     "media_kind": "Original animated motion study"
   },
   {
@@ -172,7 +262,16 @@
     "clip": "clips/signal-dawn.mp4",
     "featured": false,
     "format": "Series concept",
-    "localizations": {},
+    "localizations": {
+      "fr": {
+        "title": "Signal à l’aube",
+        "description": "Aux confins de la civilisation, un technicien observe le dernier émetteur s’éveiller à une séquence inconnue."
+      },
+      "pt": {
+        "title": "Sinal ao amanhecer",
+        "description": "Um técnico nos limites da civilização observa o último transmissor despertar com uma sequência desconhecida."
+      }
+    },
     "media_kind": "Original animated motion study"
   },
   {
@@ -188,7 +287,16 @@
     "clip": "clips/paper-midnight.mp4",
     "featured": false,
     "format": "Film concept",
-    "localizations": {},
+    "localizations": {
+      "fr": {
+        "title": "Villes de papier, minuit",
+        "description": "Une ville miniature en papier se déploie la nuit et laisse des indices à son créateur le matin."
+      },
+      "pt": {
+        "title": "Cidades de papel, meia-noite",
+        "description": "Uma cidade em miniatura feita de papel se desdobra à noite e deixa pistas para seu criador pela manhã."
+      }
+    },
     "media_kind": "Original animated motion study"
   },
   {
@@ -208,9 +316,14 @@
       "ja": {
         "title": "終電の秘密",
         "description": "駅の係員は時刻表にない深夜列車の秘密を追う。"
+      },
+      "de": {
+        "title": "Der Zug des letzten Lichts",
+        "description": "Ein Fahrdienstleiter entdeckt einen Nachtzug, der nie im Fahrplan erscheint."
       }
     },
-    "media_kind": "Silent photographic motion preview"
+    "media_kind": "Silent photographic motion preview",
+    "added_at": 1798163961
   },
   {
     "id": "fogline",
@@ -229,9 +342,14 @@
       "ja": {
         "title": "霧の境界",
         "description": "山あいの村は毎年冬に戻る霧の中へ消えていく。"
+      },
+      "de": {
+        "title": "Die Nebelgrenze",
+        "description": "Ein abgelegenes Bergdorf verschwindet hinter einem Nebel, der jeden Winter zurückkehrt."
       }
     },
-    "media_kind": "Silent photographic motion preview"
+    "media_kind": "Silent photographic motion preview",
+    "added_at": 1798163961
   },
   {
     "id": "ocean-between",
@@ -250,9 +368,14 @@
       "hi": {
         "title": "हमारे बीच समंदर",
         "description": "दो बहनें चट्टानी समुद्र तट पर एक विदाई का अर्थ खोजती हैं।"
+      },
+      "de": {
+        "title": "Ein Ozean zwischen uns",
+        "description": "Zwei Schwestern suchen an einer rauen Küste nach der Bedeutung eines Abschieds."
       }
     },
-    "media_kind": "Silent photographic motion preview"
+    "media_kind": "Silent photographic motion preview",
+    "added_at": 1798163961
   },
   {
     "id": "midnight-frequency",
@@ -271,9 +394,14 @@
       "hi": {
         "title": "आधी रात की तरंग",
         "description": "एक पुराना रेडियो भविष्य के प्रसारण के टुकड़े सुनाता है।"
+      },
+      "de": {
+        "title": "Mitternachtsfrequenz",
+        "description": "Ein altes Radio empfängt Bruchstücke von Sendungen aus Jahren, die noch vor uns liegen."
       }
     },
-    "media_kind": "Silent photographic motion preview"
+    "media_kind": "Silent photographic motion preview",
+    "added_at": 1798163963
   },
   {
     "id": "northern-passage",
@@ -292,9 +420,14 @@
       "ja": {
         "title": "北の航路",
         "description": "オーロラの下にある冬の観測小屋から旅が始まる。"
+      },
+      "de": {
+        "title": "Die Nordpassage",
+        "description": "Eine einsame Forschungsstation im Winter wird zum Ausgangspunkt einer Reise unter dem Polarlicht."
       }
     },
-    "media_kind": "Silent photographic motion preview"
+    "media_kind": "Silent photographic motion preview",
+    "added_at": 1798163964
   },
   {
     "id": "glass-garden",
@@ -313,9 +446,14 @@
       "hi": {
         "title": "काँच का बगीचा",
         "description": "एक संरक्षण विशेषज्ञ को वीरान वनस्पति उद्यान में छिपा इतिहास मिलता है।"
+      },
+      "de": {
+        "title": "Der gläserne Garten",
+        "description": "Eine Restauratorin entdeckt in einem verlassenen botanischen Garten eine verborgene Geschichte."
       }
     },
-    "media_kind": "Silent photographic motion preview"
+    "media_kind": "Silent photographic motion preview",
+    "added_at": 1798163964
   },
   {
     "id": "blue-hour-district",
@@ -334,9 +472,14 @@
       "ja": {
         "title": "青の時間の街",
         "description": "夕暮れになると未来の街は住民の記憶を変え始める。"
+      },
+      "ko": {
+        "title": "푸른 시간의 거리",
+        "description": "해 질 무렵, 미래적인 한 동네가 주민들을 이전과 다른 방식으로 기억하기 시작한다."
       }
     },
-    "media_kind": "Silent photographic motion preview"
+    "media_kind": "Silent photographic motion preview",
+    "added_at": 1798163966
   },
   {
     "id": "seventh-door",
@@ -355,9 +498,14 @@
       "hi": {
         "title": "सातवाँ दरवाज़ा",
         "description": "एक अभिलेखपाल को प्राचीन गलियारे में ऐसा रास्ता मिलता है जो किसी नक्शे पर नहीं है।"
+      },
+      "ko": {
+        "title": "일곱 번째 문",
+        "description": "한 기록관리자가 고대 석조 복도 아래에서 그 어떤 지도에도 표시되지 않은 통로를 발견한다."
       }
     },
-    "media_kind": "Silent photographic motion preview"
+    "media_kind": "Silent photographic motion preview",
+    "added_at": 1798163967
   },
   {
     "id": "ember-coast",
@@ -376,9 +524,14 @@
       "ja": {
         "title": "残り火の海岸",
         "description": "地図制作者は光が消える前に火山の海岸をたどる。"
+      },
+      "ko": {
+        "title": "잿불의 해안",
+        "description": "홀로 여행하는 지도 제작자가 빛이 사라지기 전에 화산 해안선을 따라간다."
       }
     },
-    "media_kind": "Silent photographic motion preview"
+    "media_kind": "Silent photographic motion preview",
+    "added_at": 1798163968
   },
   {
     "id": "city-of-echoes",
@@ -397,9 +550,14 @@
       "hi": {
         "title": "प्रतिध्वनियों का शहर",
         "description": "एक शाम विशाल शहर के अनजान लोगों के बीच अनपेक्षित रिश्ता बनता है।"
+      },
+      "ko": {
+        "title": "메아리의 도시",
+        "description": "광대한 도시의 낯선 사람들이 어느 저녁 예상치 못한 인연을 나눈다."
       }
     },
-    "media_kind": "Silent photographic motion preview"
+    "media_kind": "Silent photographic motion preview",
+    "added_at": 1798163968
   },
   {
     "id": "under-the-ice",
@@ -418,9 +576,14 @@
       "ja": {
         "title": "氷の下",
         "description": "氷河研究者は青い氷の洞窟で奇妙な発見をたどる。"
+      },
+      "ko": {
+        "title": "얼음 아래",
+        "description": "한 빙하학자가 불가능해 보이는 발견의 흔적을 따라 청록색 얼음 동굴로 들어간다."
       }
     },
-    "media_kind": "Silent photographic motion preview"
+    "media_kind": "Silent photographic motion preview",
+    "added_at": 1798163970
   },
   {
     "id": "thousand-lanterns",
@@ -439,8 +602,13 @@
       "hi": {
         "title": "हज़ार लालटेन",
         "description": "एक परिवार पुरानी प्रतिज्ञा को याद करने के लिए लालटेन की रोशनी में मिलता है।"
+      },
+      "ko": {
+        "title": "천 개의 등불",
+        "description": "한 가족이 거리의 등불 아래 모여 오랫동안 잊고 있던 약속을 다시 발견한다."
       }
     },
-    "media_kind": "Silent photographic motion preview"
+    "media_kind": "Silent photographic motion preview",
+    "added_at": 1798163970
   }
 ]

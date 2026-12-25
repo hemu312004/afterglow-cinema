@@ -9,7 +9,7 @@ Status: **PASS** = included and tested using actual relevant code/data; **LIMITE
 | Feature | Status | Evidence / limit |
 |---|---|---|
 | Two distinct execution modes | PASS | Public GitHub Pages static state, genuine local Python/SQLite; separate deploy and source checks |
-| Original authenticated product brand | PASS | Afterglow account/admin UI; public descriptive unofficial Netflix-style demo title per user's latest naming correction |
+| Original authenticated product brand | PASS | NETFLIX CLONE account/admin UI; public descriptive unofficial Netflix-style demo title per user's latest naming correction |
 | Real media/catalog | PASS | 24 distinct video-only H.264 previews, 48 licensed image assets, actual FFmpeg decoding |
 | Series/seasons/episodes | PASS | 3 anthology parents, 2 seasons and 4 distinct episodes each; real API episode and browser Next behavior |
 | Accounts/signup/login/logout/protected routes | PASS | HTTP and real browser, salted PBKDF2, session digests, strict cookie, host/origin and CSRF |

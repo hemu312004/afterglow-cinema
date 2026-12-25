@@ -36,25 +36,64 @@ CREATE INDEX IF NOT EXISTS catalog_admin_audit_recent ON catalog_admin_audit(cre
 """
 EVENTS={"play","pause","seek","buffer_start","buffer_end","error","startup"}
 SORTS={"featured","newest","oldest","title","rating","popular","relevance"}
-def _fold(s):return "".join(c for c in unicodedata.normalize("NFKD",s.casefold()) if not unicodedata.combining(c))
+def _fold(s):return "".join(c for c in unicodedata.normalize("NFKD",s.casefold()) if not unicodedata.combining(c) and c not in "\u200c\u200d")
 def _tokens(s):return re.findall(r"[^\W_]+",_fold(s),flags=re.UNICODE)
+def _edit_distance(a,b):
+    """Optimal-string alignment distance: bounded adjacent-transposition typo support."""
+    if a==b:return 0
+    prevprev=None;prev=list(range(len(b)+1))
+    for i,ca in enumerate(a,1):
+        curr=[i]
+        for j,cb in enumerate(b,1):
+            best=min(prev[j]+1,curr[-1]+1,prev[j-1]+(ca!=cb))
+            if prevprev is not None and j>1 and ca==b[j-2] and a[i-2]==cb:
+                best=min(best,prevprev[j-2]+1)
+            curr.append(best)
+        prevprev,prev=prev,curr
+    return prev[-1]
 def _fuzzy(q,short,long=""):
-    """Literal search across all metadata, fuzzy only concise credited fields."""
-    q=_fold(q);short=_fold(short);long=_fold(long)
+    """Literal/prefix matching first; bounded token typos across all catalogue metadata."""
+    q=_fold(q).strip();short=_fold(short);long=_fold(long)
     if not q:return 1.0
-    if q in short:return 2.0+int(short.startswith(q))
-    if q in long:return 1.5
-    words=_tokens(q);hay=_tokens(short)
-    if not words or not hay:return 0.0
+    if q in short:return 2.5+int(short.startswith(q))
+    if q in long:return 1.75
+    words=_tokens(q);heads=_tokens(short);body=_tokens(long)
+    if not words or not (heads or body):return 0.0
     scores=[]
     for word in words:
-        if len(word)<3:
-            if word not in hay:return 0.0
-            scores.append(1.0);continue
-        best=max(difflib.SequenceMatcher(None,word,h).ratio() for h in hay)
-        if best<(0.77 if len(word)<=4 else 0.72):return 0.0
+        if word in heads:scores.append(1.4);continue
+        if word in body:scores.append(1.0);continue
+        if len(word)>=2 and any(h.startswith(word) for h in heads):scores.append(1.1);continue
+        if len(word)>=3 and any(h.startswith(word) for h in body):scores.append(0.8);continue
+        if len(word)<4 or word.isdigit():return 0.0
+        maximum=1 if len(word)<=5 else 2
+        best=0.0
+        for hay,weight in ((heads,1.0),(body,0.72)):
+            for h in set(hay):
+                if len(h)<3 or abs(len(word)-len(h))>maximum:continue
+                distance=_edit_distance(word,h)
+                if distance<=maximum and distance/max(len(word),len(h))<=0.34:
+                    best=max(best,weight*(1-distance/max(len(word),len(h))))
+        if not best:return 0.0
         scores.append(best)
     return sum(scores)/len(scores)
+FORMAT_LABELS={"film":"Film concept","series":"Series concept"}
+LANGUAGE_LABELS={"en":"English","ja":"Japanese","hi":"Hindi","te":"Telugu","es":"Spanish","fr":"French","de":"German","ko":"Korean","zh":"Chinese","pt":"Portuguese"}
+ACTIVITY_LABELS={"recommended":"Recommended","saved":"Saved","liked":"Liked","watched":"Watched","unwatched":"Unwatched"}
+def _format_filter(value):
+    if value in ("",None):return ""
+    if not isinstance(value,str):fail(422,"format","Choose Film concept or Series concept.")
+    key=value.strip().casefold()
+    aliases={"film":"film","film concept":"film","movie":"film","series":"series","series concept":"series"}
+    if key not in aliases:fail(422,"format","Choose Film concept or Series concept.")
+    return aliases[key]
+def _filter_toggle(value,label):
+    if value is True or type(value) is int and value==1 or type(value) is str and value in ("1","true"):return True
+    if value is False or value is None or type(value) is int and value==0 or type(value) is str and value in ("","0","false"):return False
+    fail(422,"filter",label+" must be 1/0 or true/false.")
+def _format_key(t):
+    # The stored concept format is independent of membership in a genuine anthology.
+    return "series" if t["format"].casefold()=="series concept" or t["kind"]=="series" else "film"
 def _number(value,low,high,label):
     if type(value) is str and re.fullmatch(r"\d{1,6}",value):value=int(value)
     return _int(value,low,high,label)
@@ -67,6 +106,22 @@ class CatalogAdvancedMixin(CatalogMixin):
     def init_catalog(self,*args,**kwargs):
         super().init_catalog(*args,**kwargs)
         with self.connect() as c:c.executescript(ADV_SCHEMA)
+        # Add missing translations from trusted bundled original catalogue metadata to
+        # an already seeded database. Per-locale markers mean future restarts won't
+        # re-add a locale that an administrator subsequently removes.
+        self._migrate_seed_localizations()
+    def _migrate_seed_localizations(self):
+        source=json.loads(self.catalog_seed_path.read_text(encoding="utf-8"))
+        with self.tx() as c:
+            for record in source:
+                tid=_identifier(record["id"])
+                row=c.execute("SELECT id FROM catalog_content WHERE id=? AND kind='movie' AND deleted=0",(tid,)).fetchone()
+                if not row:continue
+                for locale,entry in self._locals(record.get("localizations",{})).items():
+                    key="seed-locale:"+tid+":"+locale
+                    if c.execute("SELECT 1 FROM catalog_meta WHERE key=?",(key,)).fetchone():continue
+                    c.execute("INSERT OR IGNORE INTO catalog_localizations(content_id,locale,title,description) VALUES(?,?,?,?)",(tid,locale,entry["title"],entry["description"]))
+                    c.execute("INSERT OR IGNORE INTO catalog_meta(key,value) VALUES(?,'1')",(key,))
     def _catalog_audit(self,c,ctx,action,target):
         c.execute("INSERT INTO catalog_admin_audit(account_id,action,target,created) VALUES(?,?,?,?)",(ctx["account_id"],action,target,self.now()))
         c.execute("DELETE FROM catalog_admin_audit WHERE id NOT IN (SELECT id FROM catalog_admin_audit ORDER BY id DESC LIMIT 10000)")
@@ -104,7 +159,12 @@ class CatalogAdvancedMixin(CatalogMixin):
         t["effective_available_from"]=window["available_from"];t["effective_available_until"]=window["available_until"]
         t["publication_status"]=self._status(c,ctx,row);t["published"]=bool(row["available"] and not row["deleted"])
         t["is_available_now"]=bool(self._allowed(c,ctx,row) and (row["kind"]!="series" or self._episode_rows(c,ctx,row["id"])))
-        t["recently_added"]=self.now()-row["created"]<=30*DAY
+        t["recently_added"]=0<=self.now()-row["created"]<=30*DAY
+        t["format_filter"]=_format_key(t)
+        t["watched"]=self._profile_watched(c,ctx,row,t)
+        t["unwatched"]=not t["watched"]
+        t["saved"]=bool(t.get("in_watchlist"))
+        t["rating_scope"]="Ratings recorded in this local preview catalogue only; not official film ratings."
         if not admin and not t["is_available_now"]:
             t.update({"available":False,"playable":False,"clip":None,"play_title_id":None,"trailer":None,"subtitle":None,"subtitles":[],"progress":None})
         return t
@@ -131,48 +191,128 @@ class CatalogAdvancedMixin(CatalogMixin):
             m=self._membership(c,r["title_id"])
             if m:views[m["series_id"]].add(r["profile_id"])
         return {tid:len(ids) for tid,ids in views.items()}
-    def catalog(self,token,query="",genre="",year="",kind="",actor="",sort="featured",limit=100,offset=0,*,director="",language="",min_rating="",min_duration="",max_duration=""):
-        query=_text(query,80,"Search",False);genre=_text(genre,40,"Genre",False);actor=_text(actor,80,"Actor or crew",False);director=_text(director,80,"Director",False);language=_text(language,12,"Metadata language",False)
+    def _profile_watched(self,c,ctx,row,presented=None):
+        """Completion, not a cursor position, determines watched state."""
+        pid=ctx["profile_id"]
+        if row["kind"]=="movie":
+            progress=presented.get("progress") if presented is not None else self.state(c,pid,row["id"]).get("progress")
+            return bool(progress and progress.get("completed"))
+        episode_ids=[e["id"] for e in self._episode_rows(c,ctx,row["id"])]
+        # Empty or unavailable series cannot be watched.
+        return bool(episode_ids) and all(bool((self.state(c,pid,tid).get("progress") or {}).get("completed")) for tid in episode_ids)
+    def _affinity(self,c,ctx):
+        """Scores from real current profile data, never editor-seeded popularity."""
+        pid=ctx["profile_id"];weights=defaultdict(int);people=defaultdict(int);excluded=set()
+        for r in c.execute("SELECT title_id FROM catalog_recommendation_feedback WHERE profile_id=? AND hidden=1",(pid,)):excluded.add(r["title_id"])
+        records=c.execute("""SELECT title_id,2 AS weight,0 AS finished FROM ag_watchlist WHERE profile_id=?
+              UNION ALL SELECT title_id,CASE WHEN rating>=4 THEN rating WHEN rating<=2 THEN -2 ELSE 0 END,0 FROM ag_ratings WHERE profile_id=?
+              UNION ALL SELECT title_id,CASE WHEN completed=1 THEN 3 ELSE 1 END,completed FROM ag_progress WHERE profile_id=? AND position_ms>0""",(pid,pid,pid))
+        for record in records:
+            if record["finished"]:excluded.add(record["title_id"])
+            row=c.execute("SELECT * FROM catalog_content WHERE id=?",(record["title_id"],)).fetchone()
+            if not self._allowed(c,ctx,row):continue
+            metadata=self._metadata(c,row)
+            for genre in metadata["genres"]:weights[genre]+=record["weight"]
+            for person in metadata["cast"]+metadata["crew"]:people[_fold(person)]+=record["weight"]
+        # Preferred interface metadata locale is a tie-breaker, not evidence of viewing taste.
+        locale="en"
+        if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='ag_profile_ui'").fetchone():
+            row=c.execute("SELECT ui_language FROM ag_profile_ui WHERE profile_id=?",(pid,)).fetchone()
+            if row:locale=row["ui_language"]
+        return weights,people,excluded,locale
+    def _apply_affinity(self,t,weights,people,excluded,locale):
+        score=sum(weights.get(g,0) for g in t["genres"])+sum(people.get(_fold(p),0) for p in t["cast"]+t["crew"])
+        t["recommendation_score"]=score
+        t["recommendation_score_note"]="Local ordinal affinity from saved, rated and watched genres/credited people; not a real-world match percentage."
+        t["recommended"]=bool(score>0 and t["id"] not in excluded and not t["watched"])
+        t["preferred_metadata_match"]=bool(locale!="en" and locale in t["localizations"])
+        return t
+    def catalog(self,token,query="",genre="",year="",kind="",actor="",sort="featured",limit=100,offset=0,*,director="",language="",min_rating="",min_duration="",max_duration="",format="",recent=False,recommended=False,saved=False,liked=False,watched=False,unwatched=False,activity=""):
+        query=_text(query,80,"Search",False,allow_joiners=True);genre=_text(genre,40,"Genre",False);actor=_text(actor,80,"Actor or crew",False);director=_text(director,80,"Director",False);language=_text(language,12,"Metadata language",False)
         if not isinstance(kind,str) or not isinstance(sort,str) or kind not in KIND_FILTERS or sort not in SORTS:fail(400,"filter","Unknown content kind or sort.")
         year=None if year in ("",None) else _number(year,1888,2100,"Year")
         min_rating=None if min_rating in ("",None) else _rating_number(min_rating)
+        # Kept for compatibility with the older API and existing tests; there is no duration filter in corrected UI.
         minimum=None if min_duration in ("",None) else _number(min_duration,0,86400,"Minimum duration (seconds)")
         maximum=None if max_duration in ("",None) else _number(max_duration,0,86400,"Maximum duration (seconds)")
         if minimum is not None and maximum is not None and minimum>maximum:fail(422,"duration","Minimum duration cannot exceed maximum.")
-        if language and not re.fullmatch(r"[a-z]{2}(?:-[A-Z]{2})?",language):fail(422,"language","Use a metadata locale such as en or ja; this is not audio availability.")
+        if language and not re.fullmatch(r"[a-z]{2}(?:-[A-Z]{2})?",language):fail(422,"language","Use an actual metadata locale such as en or ja; not audio availability.")
+        format=_format_filter(format);recent=_filter_toggle(recent,"Recently added")
+        chosen={"format":format,"genre":genre.casefold(),"year":year,"language":language,"kind":kind,"recent":recent,
+            "recommended":_filter_toggle(recommended,"Recommended"),"saved":_filter_toggle(saved,"Saved"),"liked":_filter_toggle(liked,"Liked"),
+            "watched":_filter_toggle(watched,"Watched"),"unwatched":_filter_toggle(unwatched,"Unwatched")}
+        if activity:
+            if not isinstance(activity,str) or activity not in ACTIVITY_LABELS:fail(422,"filter","Unknown activity filter.")
+            chosen[activity]=True
         limit=_int(limit,1,100,"Limit");offset=_int(offset,0,10000,"Offset")
         with self.connect() as c:
             c.execute("BEGIN");ctx=self.catalog_context(c,token)
-            genres=[r["name"] for r in c.execute("SELECT name FROM catalog_genres ORDER BY name COLLATE NOCASE")]
-            if genre and genre.casefold() not in {g.casefold() for g in genres}:fail(400,"genre","Unknown genre.")
-            popularity=self._popularity(c,self.now()-7*DAY);items=[];years=set();locales={"en"}
+            registered={r["name"].casefold() for r in c.execute("SELECT name FROM catalog_genres")}
+            if genre and genre.casefold() not in registered:fail(400,"genre","Unknown genre.")
+            popularity=self._popularity(c,self.now()-7*DAY);weights,people,excluded,locale=self._affinity(c,ctx)
+            candidates=[]
             for row in c.execute("SELECT * FROM catalog_content WHERE available=1 AND deleted=0"):
                 if not self._allowed(c,ctx,row) or (row["kind"]=="series" and not self._episode_rows(c,ctx,row["id"])):continue
-                t=self._present(c,ctx,row);years.add(t["year"]);locales.update(t["localizations"])
-                if genre and genre.casefold() not in {g.casefold() for g in t["genres"]}:continue
-                if year and t["year"]!=year:continue
-                if kind and kind!=t["kind"]:continue
+                t=self._apply_affinity(self._present(c,ctx,row),weights,people,excluded,locale)
                 if min_rating is not None and (t["rating"]["average"] is None or t["rating"]["average"]<min_rating):continue
                 if minimum is not None and t["duration"]<minimum:continue
                 if maximum is not None and t["duration"]>maximum:continue
-                if language and language!="en" and language not in t["localizations"]:continue
-                people=t["cast"]+t["crew"]
-                directors=[p.split(":",1)[1].strip() for p in t["crew"] if p.casefold().startswith("director:")]
-                if actor and not _fuzzy(actor," ".join(people)):continue
+                credits=t["cast"]+t["crew"];directors=[p.split(":",1)[1].strip() for p in t["crew"] if p.casefold().startswith("director:")]
+                if actor and not _fuzzy(actor," ".join(credits)):continue
                 if director and not _fuzzy(director," ".join(directors)):continue
-                short=" ".join([t["title"],*t["genres"],*people,*[v["title"] for v in t["localizations"].values()]])
-                long=" ".join([t["description"],t["tagline"],str(t["year"]),*[v["description"] for v in t["localizations"].values()]])
+                short=" ".join([t["title"],str(t["year"]),*t["genres"],*credits,*[v["title"] for v in t["localizations"].values()]])
+                long=" ".join([t["description"],t["tagline"],*[v["description"] for v in t["localizations"].values()]])
                 relevance=_fuzzy(query,short,long)
                 if query and not relevance:continue
                 t["search_relevance"]=round(relevance,3) if query else None
-                t["weekly_viewer_count"]=popularity.get(t["id"],0);items.append(t)
+                t["weekly_viewer_count"]=popularity.get(t["id"],0)
+                t["popularity_scope"]="Distinct local profiles reporting preview activity, not a global streaming chart."
+                candidates.append(t)
+            def values(t,facet):
+                if facet=="format":return [t["format_filter"]]
+                if facet=="genre":return t["genres"]
+                if facet=="year":return [t["year"]]
+                if facet=="language":return list({"en",*t["localizations"]})
+                if facet=="kind":return [t["kind"]]
+                return [bool(t["recently_added"] if facet=="recent" else t.get(facet,False))]
+            def matches(t,except_facet=None):
+                for key,wanted in chosen.items():
+                    if key==except_facet or wanted in ("",None,False):continue
+                    opts=values(t,key)
+                    if key=="genre":opts=[g.casefold() for g in opts]
+                    if wanted not in opts:return False
+                return True
+            items=[t for t in candidates if matches(t)]
+            def facet_options(key,labels=None,reverse=False):
+                counts=Counter()
+                for t in candidates:
+                    if matches(t,key):counts.update(values(t,key))
+                ordered=sorted(counts,reverse=reverse,key=lambda x:x if type(x) is int else str(x).casefold())
+                return [{"value":str(v) if key=="year" else v,"label":str((labels or {}).get(v,v)),"count":counts[v]} for v in ordered if counts[v]>0]
+            formats=facet_options("format",FORMAT_LABELS)
+            gf=facet_options("genre");yf=facet_options("year",reverse=True);lf=facet_options("language",LANGUAGE_LABELS)
+            kinds=facet_options("kind",{"movie":"Standalone concept","episode":"Anthology episode","series":"Anthology collection"})
+            recent_count=sum(bool(t["recently_added"]) for t in candidates if matches(t,"recent"))
+            activities=[]
+            for key,label in ACTIVITY_LABELS.items():
+                count=sum(bool(t[key]) for t in candidates if matches(t,key))
+                if count:activities.append({"value":key,"label":label,"count":count})
+            facets={"formats":formats,"genres":gf,"years":yf,"languages":lf,"kinds":kinds,"recently_added":recent_count,"activities":activities}
             keys={"featured":lambda t:(not t["featured"],-t["year"],t["title"].casefold()),
               "newest":lambda t:(-t["year"],-t["created"],t["title"].casefold()),"oldest":lambda t:(t["year"],t["title"].casefold()),
               "title":lambda t:(t["title"].casefold(),),"rating":lambda t:(-(t["rating"]["average"] or 0),-t["rating"]["count"],t["title"].casefold()),
               "popular":lambda t:(-t["weekly_viewer_count"],not t["featured"],t["title"].casefold()),
               "relevance":lambda t:(-(t["search_relevance"] or 0),not t["featured"],t["title"].casefold())}
-            items.sort(key=keys[sort]);out={"titles":items[offset:offset+limit],"genres":genres,"total":len(items),"limit":limit,"offset":offset,"years":sorted(years,reverse=True),"languages":sorted(locales),"sort":sort}
+            items.sort(key=keys[sort]);out={"titles":items[offset:offset+limit],"genres":[v["value"] for v in gf],"total":len(items),"limit":limit,"offset":offset,"years":[int(v["value"]) for v in yf],"languages":[v["value"] for v in lf],"sort":sort,
+                "facets":facets,"applied":chosen,"catalogue_scope":"Fictional preview concepts and genuine local anthology collections; results and activity are for this active profile. Recently added reflects persistent catalog insertion date, not advertised release date."}
             c.commit();return out
+    def suggest(self,token,query):
+        q=_text(query,80,"Search",False,allow_joiners=True)
+        if not q:
+            with self.connect() as c:self.catalog_context(c,token)
+            return {"titles":[]}
+        r=self.catalog(token,query=q,sort="relevance",limit=8)
+        return {"titles":[{key:t.get(key) for key in ("id","title","kind","format","year","genre","poster","play_title_id","search_relevance","localizations")} for t in r["titles"]]}
     def _history_enabled(self,c,ctx):
         if not c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='ag_account_details'").fetchone():return True
         row=c.execute("SELECT history_enabled FROM ag_account_details WHERE account_id=?",(ctx["account_id"],)).fetchone()
@@ -228,7 +368,7 @@ class CatalogAdvancedMixin(CatalogMixin):
             c.execute("DELETE FROM catalog_events WHERE profile_id=? AND event='search'",(pid,))
             return self._search_result(c,pid,self._history_enabled(c,ctx))
     def search_record(self,token,query,profile_id):
-        q=_text(query,80,"Search")
+        q=_text(query,80,"Search",allow_joiners=True)
         with self.tx() as c:
             ctx=self.require_active_profile(c,token,profile_id);pid=ctx["profile_id"]
             if not self._history_enabled(c,ctx):return self._search_result(c,pid,False)
@@ -295,33 +435,21 @@ class CatalogAdvancedMixin(CatalogMixin):
             self._catalog_audit(c,ctx,"schedule_content",row["id"]);updated=self._row(c,row["id"])
             return {"ok":True,"title_id":row["id"],"title":self._present(c,ctx,updated,admin=True,details=True)}
     def _recommendation_rank(self,c,ctx):
-        pid=ctx["profile_id"];weights=defaultdict(int);people=defaultdict(int);excluded=set()
-        for r in c.execute("SELECT title_id FROM catalog_recommendation_feedback WHERE profile_id=? AND hidden=1",(pid,)):excluded.add(r["title_id"])
-        for r in c.execute("""SELECT title_id,2 AS weight,0 AS finished FROM ag_watchlist WHERE profile_id=?
-              UNION ALL SELECT title_id,CASE WHEN rating>=4 THEN rating WHEN rating<=2 THEN -2 ELSE 0 END,0 FROM ag_ratings WHERE profile_id=?
-              UNION ALL SELECT title_id,CASE WHEN completed=1 THEN 3 ELSE 1 END,completed FROM ag_progress WHERE profile_id=? AND position_ms>0""",(pid,pid,pid)):
-            if r["finished"]:excluded.add(r["title_id"])
-            row=c.execute("SELECT * FROM catalog_content WHERE id=?",(r["title_id"],)).fetchone()
-            if not self._allowed(c,ctx,row):continue
-            meta=self._metadata(c,row)
-            for genre in meta["genres"]:weights[genre]+=r["weight"]
-            for person in meta["cast"]+meta["crew"]:people[_fold(person)]+=r["weight"]
+        weights,people,excluded,locale=self._affinity(c,ctx)
         counts=self._popularity(c,self.now()-7*DAY);items=[]
         for row in c.execute("SELECT * FROM catalog_content WHERE available=1 AND deleted=0"):
             if row["id"] in excluded or not self._allowed(c,ctx,row) or (row["kind"]=="series" and not self._episode_rows(c,ctx,row["id"])):continue
-            t=self._present(c,ctx,row)
-            score=sum(weights[g] for g in t["genres"])+sum(people[_fold(p)] for p in t["cast"]+t["crew"])
-            t["recommendation_score"]=score;t["recommendation_score_note"]="Ordinal affinity score derived from saved, rated and watched genres/credited people; not a match percentage."
-            t["weekly_viewer_count"]=counts.get(t["id"],0)
-            items.append(t)
-        items.sort(key=lambda t:(-t["recommendation_score"],-t["weekly_viewer_count"],not t["featured"],-t["year"],t["title"].casefold()))
+            t=self._apply_affinity(self._present(c,ctx,row),weights,people,excluded,locale)
+            if t["watched"]:continue
+            t["weekly_viewer_count"]=counts.get(t["id"],0);items.append(t)
+        items.sort(key=lambda t:(-t["recommendation_score"],not t["preferred_metadata_match"],-t["weekly_viewer_count"],not t["featured"],-t["year"],t["title"].casefold()))
         return items,weights,excluded
     def recommendations(self,token):
         with self.connect() as c:
             c.execute("BEGIN");ctx=self.catalog_context(c,token)
             items,weights,_=self._recommendation_rank(c,ctx);chosen=items[:10];personal=any(t["recommendation_score"]>0 for t in chosen)
             result={"personalized":personal,"reason":"Based on this profile's actual saved, rated and viewed genres and credited people; hidden/completed titles excluded." if personal else "Editorial and actual viewing-popularity selection; no matching profile activity yet.",
-                    "genres":sorted(g for g,w in weights.items() if w>0),"titles":chosen}
+                    "genres":sorted(g for g,w in weights.items() if w>0),"favourite_genres":[{"genre":g,"weight":w} for g,w in sorted(weights.items(),key=lambda x:(-x[1],x[0])) if w>0],"titles":chosen,"scope":"Calculated from the active local profile; no external ratings or charts."}
             c.commit();return result
     def discover(self,token):
         with self.connect() as c:
@@ -350,7 +478,13 @@ class CatalogAdvancedMixin(CatalogMixin):
             leaving=sorted([t for t in visible if t["effective_available_until"] is not None and now<t["effective_available_until"]<=now+7*DAY],key=lambda t:t["effective_available_until"])[:12]
             # A hidden gem requires actual positive audience evidence, not an invented rating.
             gems=sorted([t for t in visible if t["rating"]["count"]>=2 and t["rating"]["average"]>=4 and week.get(t["id"],0)<=3 and t["id"] not in excluded],key=lambda t:(-t["rating"]["average"],-t["rating"]["count"],t["title"].casefold()))[:10]
+            latest_state={r["title_id"]:r["updated"] for r in c.execute("SELECT title_id,updated FROM ag_progress WHERE profile_id=? AND position_ms>0",(ctx["profile_id"],))}
+            saved_order={r["title_id"]:r["added"] for r in c.execute("SELECT title_id,added FROM ag_watchlist WHERE profile_id=?",(ctx["profile_id"],))}
+            recently_watched=sorted([t for t in visible if t["id"] in latest_state],key=lambda t:(-latest_state[t["id"]],t["title"].casefold()))[:12]
+            saved_collection=sorted([t for t in visible if t["id"] in saved_order],key=lambda t:(-saved_order[t["id"]],t["title"].casefold()))[:12]
             result={"trending_today":trending(day),"trending_week":trending(week),"top10":top,"because_watched":because,
+                "favourite_genres":[{"genre":g,"weight":w} for g,w in sorted(weights.items(),key=lambda x:(-x[1],x[0])) if w>0],
+                "recently_watched":recently_watched,"saved_collection":saved_collection,"unwatched_discoveries":[t for t in ranked if t["unwatched"]][:12],
                 "because_title":latest["title"] if latest else None,"hidden_gems":gems,"new_and_noteworthy":recent,"recently_added":recent,
                 "coming_soon":sorted(upcoming,key=lambda t:t["effective_available_from"])[:12],"leaving_soon":leaving,
                 "recommendation_reason":"Personalized from actual saved, rated and viewed content." if personal else "Editorial/popularity fallback; no matching profile activity yet.",
@@ -454,10 +588,11 @@ def handle_catalog_advanced_route(handler,method,path,query,token):
     store=handler.server.store
     if method in ("GET","HEAD"):
         if path in ("/api/catalog","/api/search"):
-            q=_query(query,("q","genre","year","kind","actor","director","language","min_rating","min_duration","max_duration","sort","limit","offset"))
+            q=_query(query,("q","genre","year","kind","actor","director","language","min_rating","min_duration","max_duration","sort","limit","offset","format","recent","recently_added","recommended","saved","liked","watched","unwatched","activity"))
+            if "recent" in q and "recently_added" in q:fail(400,"query","Specify only one recent filter.")
             handler.reply(200,store.catalog(token,q.get("q",""),q.get("genre",""),q.get("year",""),q.get("kind",""),q.get("actor",""),
                 q.get("sort","relevance" if q.get("q") else "featured"),_query_int(q.get("limit"),100),_query_int(q.get("offset"),0),
-                director=q.get("director",""),language=q.get("language",""),min_rating=q.get("min_rating",""),min_duration=q.get("min_duration",""),max_duration=q.get("max_duration","")));return True
+                director=q.get("director",""),language=q.get("language",""),min_rating=q.get("min_rating",""),min_duration=q.get("min_duration",""),max_duration=q.get("max_duration",""),format=q.get("format",""),recent=q.get("recent",q.get("recently_added","")),recommended=q.get("recommended",""),saved=q.get("saved",""),liked=q.get("liked",""),watched=q.get("watched",""),unwatched=q.get("unwatched",""),activity=q.get("activity","")));return True
         routes={"/api/discover":store.discover,"/api/search/trending":store.trending_searches,"/api/admin/analytics":store.admin_analytics}
         if path in routes:_query(query,());handler.reply(200,routes[path](token));return True
         if path=="/api/admin/audit":

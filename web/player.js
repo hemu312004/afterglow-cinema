@@ -9,9 +9,9 @@ function mount(video,options={}){
  if(video.closest(".ag-player"))throw new Error("Player already mounted");
  let context={},pending=false,destroyed=false,tracked=[],listeners=[],countdownTimer=null;
  const node=(tag,cls,text)=>{let n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
- const wrapper=node("section","ag-player");wrapper.setAttribute("aria-label","Afterglow playback controls");wrapper.tabIndex=0;
+ const wrapper=node("section","ag-player");wrapper.setAttribute("aria-label","NETFLIX CLONE playback controls");wrapper.tabIndex=0;
  const stage=node("div","ag-stage");video.parentNode.insertBefore(wrapper,video);wrapper.append(stage);stage.append(video);video.controls=false;
- const overlay=node("div","ag-overlay"),stamp=node("div","ag-kicker","AFTERGLOW / SCREENING"),title=node("div","ag-title","Screening"),sub=node("div","ag-description","Silent visual study");
+ const overlay=node("div","ag-overlay"),stamp=node("div","ag-kicker","NETFLIX CLONE / PREVIEW"),title=node("div","ag-title","Screening"),sub=node("div","ag-description","Silent visual study");
  overlay.append(stamp,title,sub);
  const countdown=node("div","ag-countdown");countdown.hidden=true;const countdownMessage=node("span","ag-countdown-message");const cancelNext=node("button","ag-button","Cancel");cancelNext.type="button";cancelNext.setAttribute("aria-label","Cancel next episode");countdown.append(countdownMessage,cancelNext);stage.append(countdown);
  const feedback=node("div","ag-feedback");feedback.setAttribute("role","status");feedback.setAttribute("aria-live","polite");
@@ -48,7 +48,7 @@ function mount(video,options={}){
  const pip=button(right,"▣","Picture in picture",async()=>{try{if(document.pictureInPictureElement===video)await document.exitPictureInPicture();else await video.requestPictureInPicture()}catch(_){status("Picture-in-picture is unavailable for this clip.")}});
  const fullscreen=button(right,"⛶","Enter fullscreen",async()=>{try{if(document.fullscreenElement===wrapper)await document.exitFullscreen();else await wrapper.requestFullscreen()}catch(_){status("Fullscreen is unavailable here.")}});
  const native=button(right,"Native","Use native video controls",()=>{video.controls=true;wrapper.classList.add("ag-native");center.hidden=true;panel.hidden=true;nativeReturn.hidden=false});
- const nativeReturn=button(wrapper,"Restore Afterglow controls","Restore Afterglow controls",()=>{video.controls=false;wrapper.classList.remove("ag-native");panel.hidden=false;nativeReturn.hidden=true;update()});nativeReturn.hidden=true;
+ const nativeReturn=button(wrapper,"Restore custom controls","Restore custom controls",()=>{video.controls=false;wrapper.classList.remove("ag-native");panel.hidden=false;nativeReturn.hidden=true;update()});nativeReturn.hidden=true;
  wrapper.insertBefore(panel,nativeReturn);
  const autoplayLabel=node("label","ag-autoplay","Autoplay next "),autoplay=node("input");autoplay.type="checkbox";autoplayLabel.prepend(autoplay);panel.append(autoplayLabel);
  autoplay.addEventListener("change",()=>{context.autoplay=autoplay.checked;if(!context.autoplay)clearCountdown();if(options.onAutoplayChange)options.onAutoplayChange(autoplay.checked)});
@@ -125,7 +125,7 @@ function mount(video,options={}){
  on(document,"fullscreenchange",update);on(video,"enterpictureinpicture",update);on(video,"leavepictureinpicture",update);
  if(video.textTracks&&typeof video.textTracks.addEventListener==="function"){on(video.textTracks,"addtrack",refreshCaptions);on(video.textTracks,"removetrack",refreshCaptions)}
  setContext({});
- return {setContext,seekTo,toggle,refresh:update,destroy(){destroyed=true;clearCountdown();listeners.forEach(([target,type,fn])=>target.removeEventListener(type,fn));tracked.forEach(t=>t.remove());wrapper.parentNode.insertBefore(video,wrapper);wrapper.remove();video.controls=true;}};
+ return {setContext,seekTo,toggle,refresh:update,cancelCountdown:clearCountdown,destroy(){destroyed=true;clearCountdown();listeners.forEach(([target,type,fn])=>target.removeEventListener(type,fn));tracked.forEach(t=>t.remove());wrapper.parentNode.insertBefore(video,wrapper);wrapper.remove();video.controls=true;}};
 }
 const api={mount,clamp,formatTime,validRange,episodeNeighbours};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.AfterglowPlayer=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

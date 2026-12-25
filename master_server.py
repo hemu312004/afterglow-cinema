@@ -1,4 +1,4 @@
-"""Afterglow Cinema integrated local server. Bind loopback; deployment requires a
+"""NETFLIX CLONE integrated local server. Bind loopback; deployment requires a
 production transport, HTTPS, durable storage, and a separate security review."""
 from __future__ import annotations
 import argparse, json, mimetypes, os, re, sqlite3, threading, time, hmac, shutil
@@ -82,7 +82,7 @@ class Server(ThreadingHTTPServer):
             if len(q)>=12:fail(429,"too_many_requests","Too many attempts. Try again in a minute.")
             q.append(now)
 class Handler(BaseHTTPRequestHandler):
-    server_version="Afterglow"
+    server_version="NetflixCloneDemo"
     sys_version=""
     def log_message(self,*args):pass
     @property
@@ -190,7 +190,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply(200,p.read_bytes(),MIME[p.suffix]);return
             if path=="/api/health":
                 with s.connect() as c:c.execute("SELECT 1").fetchone()
-                self.reply(200,{"ok":True,"mode":"local-full-stack","service":"Afterglow Cinema"});return
+                self.reply(200,{"ok":True,"mode":"local-full-stack","service":"NETFLIX CLONE"});return
             if path=="/api/me":self.reply(200,s.me(token));return
             if path=="/api/admin/users":self.reply(200,s.admin_users(token));return
             if path=="/api/admin/system":self.reply(200,self.server.system_status(token));return
@@ -296,7 +296,7 @@ def main():
     if not 1024<=a.port<=65535:p.error("Choose local port 1024–65535.")
     if os.environ.get("AFTERGLOW_PUBLIC_MODE"):p.error("This release's stdlib transport is loopback-only. A deployment review is required.")
     srv=Server(("127.0.0.1",a.port),Store(a.db,allow_demo_login=a.demo_login))
-    print(f"Afterglow Cinema: http://127.0.0.1:{a.port}",flush=True)
+    print(f"NETFLIX CLONE: http://127.0.0.1:{a.port}",flush=True)
     try:srv.serve_forever()
     except KeyboardInterrupt:pass
     finally:srv.server_close()

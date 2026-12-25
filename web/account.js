@@ -10,7 +10,7 @@ for(const b of document.querySelectorAll('[data-close]'))b.addEventListener('cli
 function showCode(code){if(!code)return;$('recovery-code').textContent=code;$('code-dialog').showModal()}
 function closeCode(){$('code-dialog').close();$('recovery-code').textContent=''}
 $('code-close').onclick=closeCode;$('code-dialog').addEventListener('cancel',e=>{e.preventDefault();closeCode()});
-const viewText={login:['Welcome back.','Sign in to your Afterglow account.'],signup:['Make it yours.','Create a local account for your fictional viewing profiles.'],recover:['Reset your password.','Use your privately saved recovery code.']};
+const viewText={login:['Welcome back.','Sign in with your local application account.'],signup:['Make it yours.','Create a local account for your fictional viewing profiles.'],recover:['Reset your password.','Use your privately saved recovery code.']};
 function view(key){document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===key);b.setAttribute('aria-pressed',String(b.dataset.view===key))});for(const k of Object.keys(viewText))$(k+'-form').hidden=k!==key; $('auth-title').textContent=viewText[key][0];$('auth-description').textContent=viewText[key][1];notice('message');}
 for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>view(b.dataset.view);
 function authUI(){clearSession();document.body.classList.remove('signed-in');document.dispatchEvent(new CustomEvent('afterglow:session',{detail:null}));$('auth-shell').hidden=false;$('account-shell').hidden=true;notice('session-status');view('login')}

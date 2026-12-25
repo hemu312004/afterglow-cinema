@@ -75,10 +75,10 @@ def _identifier(v,label="Content ID"):
 def _int(v,low,high,label):
     if type(v) is not int or not low<=v<=high:fail(422,"schema",f"{label} must be an integer from {low} to {high}.")
     return v
-def _text(v,maxlen,label,required=True):
+def _text(v,maxlen,label,required=True,allow_joiners=False):
     if not isinstance(v,str):fail(422,"schema",label+" must be text.")
     v=unicodedata.normalize("NFC",v).strip()
-    if (required and not v) or len(v)>maxlen or any(unicodedata.category(x).startswith("C") and x not in "\n\t" for x in v):
+    if (required and (not v or allow_joiners and not v.replace("\u200c","").replace("\u200d","").strip())) or len(v)>maxlen or any(unicodedata.category(x).startswith("C") and x not in "\n\t" and not (allow_joiners and x in "\u200c\u200d") for x in v):
         fail(422,"schema",f"{label} must be {'nonempty and ' if required else ''}at most {maxlen} characters.")
     return v
 def _bool(v,label):
@@ -169,7 +169,7 @@ class CatalogMixin:
         for key,entry in value.items():
             if not isinstance(key,str) or not LOCALE_RE.fullmatch(key):fail(422,"localization","Invalid locale.")
             _body_fields(entry,("title","description"))
-            result[key]={"title":_text(entry["title"],120,"Localized title"),"description":_text(entry["description"],1200,"Localized description")}
+            result[key]={"title":_text(entry["title"],120,"Localized title",allow_joiners=True),"description":_text(entry["description"],1200,"Localized description",allow_joiners=True)}
         return result
     def _validate_content(self,c,d):
         kind=d["kind"]

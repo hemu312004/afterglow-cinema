@@ -41,7 +41,7 @@ for action,req,opt,status in [("select",("profile_id",),("pin",),200),("create",
     post("/api/profiles/"+action,action.title()+" profile",req,opt,status=status)
 post("/api/settings","Save profile playback and accessibility preferences",("profile_id","reduce_motion"),("subtitles","audio_language","autoplay_next"))
 post("/api/history/clear","Clear active profile watch history",("profile_id",))
-for path in ("/api/catalog","/api/search"):get(path,"Query server-side catalog",query=("q","genre","year","kind","actor","director","language","min_rating","min_duration","max_duration","sort","limit","offset"))
+for path in ("/api/catalog","/api/search"):get(path,"Query server-side catalog",query=("q","genre","year","kind","actor","director","language","min_rating","min_duration","max_duration","format","recent","recommended","saved","liked","watched","unwatched","sort","limit","offset"))
 for kind in ("titles","series","episodes"):get("/api/"+kind+"/{id}","Read visible "+kind+" detail",patharg="id")
 for path in ("/api/search/suggest","/api/search/suggestions"):get(path,"Live search suggestions",query=("q",))
 for path,summary in [("search/history","Read active profile search history"),("library","Read watchlist and playback state"),("recommendations","Read profile recommendations")]:get("/api/"+path,summary)
@@ -80,7 +80,7 @@ fields.update({"display_name":S,"email":S,"locale":{"type":"string","enum":["en"
 "history_enabled":B,"device_label":S,"session_id":{"type":"string","pattern":"^[0-9a-f]{32}$"},"device_id":I,
 "scope":{"type":"string","enum":["others","all"]},"pin":{"type":"string","nullable":True,"pattern":"^[0-9]{6}$"},
 "confirmation":{"type":"string","enum":["DELETE MY ACCOUNT"]},"plan":{"type":"string","enum":["starter","standard","premium"]},
-"cycle":{"type":"string","enum":["monthly","annual"]},"ui_language":{"type":"string","enum":["en","ja","hi","te"]},
+"cycle":{"type":"string","enum":["monthly","annual"]},"ui_language":{"type":"string","enum":["en","ja","hi","te","es","ko","fr","de"]},
 "tv_mode":B,"hover_preview":B,"event":{"type":"string","enum":["play","pause","seek","buffer_start","buffer_end","error","startup"]},
 "value_ms":{"type":"integer","minimum":0,"maximum":120000,"nullable":True},"available_from":N,"available_until":N,
 "action":{"type":"string","enum":["create","update"]},"records":{"type":"array","minItems":1,"maxItems":20,"items":{"type":"object","required":["kind","id"],"additionalProperties":True}}})
@@ -139,7 +139,7 @@ get("/api/admin/ingest/status","Private local processing queue, status and retry
 post("/api/admin/ingest/submit","Upload one rights-confirmed silent MP4 (2 MiB max) for private processing",("filename","slug","content_base64","rights_confirmed"),admin=True,status=201)
 post("/api/admin/ingest/start","Start one bounded pending media processing job",admin=True,status=202)
 post("/api/admin/ingest/retry","Retry a failed eligible local processing job",("job_id",),admin=True)
-doc={"openapi":"3.0.3","info":{"title":"Afterglow Cinema local API","version":"2.0-local","description":"Inspected integrated baseline and advanced phase 2 routes; unintegrated engagement/ingest excluded. URL version prefix is not implemented. Local loopback only. Response bodies are intentionally broad, schema not exhaustive. No public production API claim."},"servers":[{"url":"http://127.0.0.1:8766"}],"paths":paths,
+doc={"openapi":"3.0.3","info":{"title":"NETFLIX CLONE local API","version":"2.0-local","description":"Inspected integrated baseline and advanced phase 2 routes; unintegrated engagement/ingest excluded. URL version prefix is not implemented. Local loopback only. Response bodies are intentionally broad, schema not exhaustive. No public production API claim."},"servers":[{"url":"http://127.0.0.1:8766"}],"paths":paths,
      "components":{"securitySchemes":{"sessionCookie":{"type":"apiKey","in":"cookie","name":"afterglow_session"},"csrfHeader":{"type":"apiKey","in":"header","name":"X-CSRF-Token"}},"schemas":{"Error":{"type":"object","required":["error"],"properties":{"error":{"type":"object","required":["code","message"],"properties":{"code":S,"message":S}}}}}}}
 Path(__file__).with_name("openapi.json").write_text(json.dumps(doc,indent=2,sort_keys=True)+"\n")
 print(f"{len(paths)} paths, {sum(len(v) for v in paths.values())} method contracts")
