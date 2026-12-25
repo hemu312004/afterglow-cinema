@@ -43,3 +43,21 @@ Observed through the actual browser:
 - Desktop homepage and player screenshots were visually inspected. No persistent image file was created from the browser; the separate artwork contact sheet contains actual generated posters and is explicitly not a screenshot.
 
 The temporary preview was stopped after QA. It was not publicly published.
+
+
+# V2 isolation and verification
+
+V2 is a separate streaming-interface revision; the original verified Afterglow release is unchanged. It uses the same original media and actual backend, new black/red unofficial Netflix Clone typographic identity, fixed shortcuts, full-bleed hero, 16:9 landscape rails and functional chevrons/hover, profile chooser/editor, silent skippable intro, real-title references (metadata only), and local genre recommendations.
+
+Final automated verification: 12 test cases passed (10 real HTTP/SQLite, 1 frontend suite with 8 scenarios against actual HTTP, 1 media suite validating and decoding all 12 silent clips). New tests verify reference endpoint contains 12 dated factual entries marked playable=false with no clip routes and scoped preset fictional profile edits + actual genre-based recommendation isolation.
+
+Managed browser V2 smoke test:
+- Actual original silent intro appeared with Skip intro, then automatically closed into the three-profile chooser. Reduced-motion preferences skip via matching media query; that preference was code-reviewed but not separately emulated in browser.
+- Red NETFLIX CLONE typographic text alongside visible Unofficial portfolio demo and fictional labels, with real Home/Collections/My List/search/profile controls, original full-bleed hero and landscape rails.
+- Real rail geometry measured 1.78 width/height (16:9); first rail scrollLeft changed 0 to 730 after clicking right chevron and left arrow became enabled. Hover on an in-progress card visibly exposed the real action controls and opacity reached 1.
+- Actual Collections > Sci-Fi showed exactly three matching fictional titles.
+- Final home DOM showed six rails, 12 factual real title reference cards, and zero play controls on those references. AnyMart reference opened explicit “NOT PLAYABLE” detail and the official chart link.
+- Actual edit changed Alex to preset alias Sky and avatar red; profile chooser and header reflected it. Adding Mile 79 to My List yielded a profile-specific recommendation rail based on actual saved/viewed genre (2 matching Thriller studies).
+- Actual native player loaded original MP4 with readyState 4 and duration 8s. Closing mid-clip showed Continue Watching at 81%; Resume sought to approximately 6.67s in the real video element. Logout returned to clearly marked fictional demo login.
+- Final homepage and actual player visually inspected in desktop managed browser. No public deployment performed. Preview stopped.
+- The resting card now also has an always-visible red progress bar overlay, while hover still reveals explicit controls. This final markup adjustment is covered by the automated DOM suite; the existing live hover and progress path was browser-smoked prior to that small change. Mobile viewport and formal accessibility audits remain unverified.

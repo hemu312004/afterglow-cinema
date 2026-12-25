@@ -38,7 +38,7 @@ class Tests(unittest.TestCase):
         self.assertNotIn(DEMO_PASSWORD,cookie)
         return cookie.split(";",1)[0],res
     def test_root_assets_and_auth_required(self):
-        code,data,h=self.request("GET","/");self.assertEqual(code,200);self.assertIn(b"AFTERGLOW",data)
+        code,data,h=self.request("GET","/");self.assertEqual(code,200);self.assertIn(b"NETFLIX CLONE",data)
         self.assertIn("media-src 'self'",h["Content-Security-Policy"])
         self.assertEqual(self.request("GET","/app.js")[0],200);self.assertEqual(self.request("GET","/style.css")[0],200)
         self.assertEqual(self.request("GET","/cinema.py")[0],404)
@@ -66,6 +66,18 @@ class Tests(unittest.TestCase):
         self.assertEqual(self.request("GET","/api/catalog?q=notfound",cookie=c)[1]["titles"],[])
         self.assertEqual(self.request("GET","/api/catalog?genre=bogus",cookie=c)[0],400)
         self.assertEqual(self.request("GET","/api/catalog?q=x&q=y",cookie=c)[0],400)
+    def test_real_title_references_are_metadata_only(self):
+        c,_=self.login()
+        code,data,_=self.request("GET","/api/references",cookie=c)
+        self.assertEqual(code,200)
+        self.assertEqual(data["region"],"Japan")
+        self.assertEqual(data["week"],"2026-12-14 through 2026-12-20")
+        self.assertEqual(len(data["titles"]),12)
+        self.assertTrue(all(t["playable"] is False and "clip" not in t for t in data["titles"]))
+        self.assertEqual(self.request("GET","/assets/clips/ref-movie-1.mp4",cookie=c)[0],404)
+        self.assertEqual(self.request("GET","/api/titles/ref-movie-1",cookie=c)[0],404)
+        self.assertEqual(self.request("GET","/api/references")[0],401)
+
     def test_watchlist_idempotent_and_profile_session_isolation(self):
         c,p=self.login();pid=p["active_profile"]
         body={"title_id":"mile-79","enabled":True,"profile_id":pid}
@@ -83,6 +95,27 @@ class Tests(unittest.TestCase):
         self.assertEqual(len(self.request("GET","/api/library",cookie=c)[1]["watchlist"]),1)
         self.request("POST","/api/watchlist",{**body,"enabled":False},c)
         self.assertEqual(self.request("GET","/api/library",cookie=c)[1]["watchlist"],[])
+    def test_fictional_profile_editor_scoped_and_rec_genre_affinity(self):
+        c,p=self.login();pid=p["active_profile"]
+        empty=self.request("GET","/api/recommendations",cookie=c)[1]
+        self.assertFalse(empty["personalized"])
+        self.assertEqual(self.request("POST","/api/profiles/update",{"profile_id":pid,"name":"real@example.com","color":"blue"},c)[0],422)
+        self.assertEqual(self.request("POST","/api/profiles/update",{"profile_id":pid,"name":"Riley","color":"blue"},c)[0],409)
+        status,data,_=self.request("POST","/api/profiles/update",{"profile_id":pid,"name":"Sky","color":"red"},c)
+        self.assertEqual(status,200)
+        self.assertEqual(next(x for x in data["profiles"] if x["id"]==pid)["name"],"Sky")
+        self.assertEqual(next(x for x in data["profiles"] if x["id"]==pid)["color"],"red")
+        c2,p2=self.login()
+        self.assertEqual(self.request("POST","/api/profiles/update",{"profile_id":pid,"name":"Avery","color":"blue"},c2)[0],404)
+        self.request("POST","/api/watchlist",{"title_id":"glass-tides","enabled":True,"profile_id":pid},c)
+        rec=self.request("GET","/api/recommendations",cookie=c)[1]
+        self.assertTrue(rec["personalized"])
+        self.assertTrue(all(t["genre"]=="Drama" for t in rec["titles"]))
+        self.assertEqual(rec["genres"],["Drama"])
+        self.assertFalse(self.request("GET","/api/recommendations",cookie=c2)[1]["personalized"])
+        self.request("POST","/api/profiles/select",{"profile_id":p["profiles"][1]["id"]},c)
+        self.assertFalse(self.request("GET","/api/recommendations",cookie=c)[1]["personalized"])
+
     def test_progress_resume_completion_validation_and_storage(self):
         c,p=self.login();body={"title_id":"mile-79","position_ms":3400,"completed":False,"profile_id":p["active_profile"]}
         code,r,_=self.request("POST","/api/progress",body,c);self.assertEqual(code,200);self.assertEqual(r["progress"]["position_ms"],3400)

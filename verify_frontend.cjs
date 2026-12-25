@@ -38,6 +38,11 @@ async function real(path){const r=await wrappedFetch(path);assert.equal(r.status
 (async()=>{
  await ids.login.emit('submit');await wait(()=>!ids.appScreen.hidden&&ids.shelves.innerHTML.includes('Mile 79 of Nowhere'),'real catalog loaded');
  assert.equal(ids.profileName.textContent,'Alex');console.log('PASS UI: authentic demo login renders original catalog.');
+ assert.ok(ids.shelves.innerHTML.includes('REFERENCE ONLY'));
+ clickData({reference:'ref-movie-1'});await wait(()=>ids.detailDialog.open&&ids.detailBody.innerHTML.includes('AnyMart')&&ids.detailBody.innerHTML.includes('NOT PLAYABLE'),'real title reference');
+ assert.ok(!ids.detailBody.innerHTML.includes('data-play'));
+ ids.closeDetail.click();
+ console.log('PASS UI: real-title reference opens factual metadata and has no play control.');
  ids.search.value='lighthouse';ids.search.emit('input');await wait(()=>ids.shelves.innerHTML.includes('Tides Beneath the Glass')&&!ids.shelves.innerHTML.includes('Mile 79 of Nowhere'),'search');
  ids.search.value='no-such';ids.search.emit('input');await wait(()=>ids.shelves.innerHTML.includes('No matching titles'),'empty search');
  ids.search.value='';ids.search.emit('input');await wait(()=>ids.shelves.innerHTML.includes('Mile 79 of Nowhere'),'search clear');
@@ -59,6 +64,13 @@ async function real(path){const r=await wrappedFetch(path);assert.equal(r.status
  await wait(()=>ids.playerStatus.textContent.includes('completed'),'completion');
  assert.equal((await real('/api/library')).completed.length,1);
  await ids.closePlayer.emit('click');await wait(()=>!ids.playerDialog.open,'close completed');
+ const profileState=await real('/api/me');
+ clickData({editProfile:String(profileState.active_profile)});await wait(()=>ids.editProfileDialog.open,'edit profile');
+ ids.editProfileName.value='Sky';ids.editProfileColor.value='red';await ids.editProfileForm.emit('submit');
+ await wait(()=>ids.profileName.textContent==='Sky','profile update');
+ assert.equal((await real('/api/me')).profiles.find(p=>p.id===profileState.active_profile).color,'red');
+ clickData({mode:'browse'});await wait(()=>ids.shelves.innerHTML.includes('From your saved and viewed genres'),'actual recommendations');
+ console.log('PASS UI: fictional editable profile and activity-driven recommendations.');
  const profile=(await real('/api/me')).profiles[1];clickData({profile:String(profile.id)});await wait(()=>ids.profileName.textContent==='Riley','profile switch');
  assert.equal((await real('/api/library')).watchlist.length,0);
  console.log('PASS UI: resume seek, completion update and isolated profile switch.');

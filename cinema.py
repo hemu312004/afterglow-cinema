@@ -52,7 +52,8 @@ CREATE TABLE IF NOT EXISTS progress (
  PRIMARY KEY(session_id,profile_id,title_id),
  FOREIGN KEY(session_id,profile_id) REFERENCES profiles(session_id,id) ON DELETE CASCADE);
 """
-ALLOWED_PROFILE_COLORS={"violet","cyan","amber"}
+ALLOWED_PROFILE_COLORS={"violet","cyan","amber","red","blue","green"}
+ALLOWED_PROFILE_NAMES={"Alex","Riley","Guest","Avery","Sky","Nova","Quinn","River","Morgan","Jordan","Sam"}
 class Store:
     def __init__(self,path,clock=time.time):
         self.path=str(path);self.clock=clock
@@ -86,7 +87,7 @@ class Store:
         return row
     def me_data(self,c,session):
         profiles=[dict(r) for r in c.execute("SELECT id,name,color FROM profiles WHERE session_id=? ORDER BY id",(session["id"],))]
-        return {"username":session["username"],"profiles":profiles,"active_profile":session["active_profile"],"expires":session["expires"],"demo":True}
+        return {"username":session["username"],"profiles":profiles,"active_profile":session["active_profile"],"expires":session["expires"],"demo":True,"alias_options":sorted(ALLOWED_PROFILE_NAMES),"avatar_colors":sorted(ALLOWED_PROFILE_COLORS)}
     def login(self,username,password):
         if not isinstance(username,str) or not isinstance(password,str) or len(username)>64 or len(password)>128:
             fail(400,"credentials","Enter the provided fictional demo credentials.")
@@ -119,6 +120,37 @@ class Store:
             if not c.execute("SELECT 1 FROM profiles WHERE id=? AND session_id=?",(pid,s["id"])).fetchone():fail(404,"profile","Profile not found in this session.")
             c.execute("UPDATE sessions SET active_profile=? WHERE id=?",(pid,s["id"]))
             return self.me_data(c,c.execute("SELECT * FROM sessions WHERE id=?",(s["id"],)).fetchone())
+    def update_profile(self,token,pid,name,color):
+        if type(pid) is not int or pid<1 or not isinstance(name,str) or name not in ALLOWED_PROFILE_NAMES:
+            fail(422,"profile_alias","Choose one fictional demo alias.")
+        if not isinstance(color,str) or color not in ALLOWED_PROFILE_COLORS:
+            fail(422,"profile_color","Choose an available fictional avatar color.")
+        with self.tx() as c:
+            s=self.auth(c,token)
+            if not c.execute("SELECT 1 FROM profiles WHERE id=? AND session_id=?",(pid,s["id"])).fetchone():
+                fail(404,"profile","Profile not found in this session.")
+            if c.execute("SELECT 1 FROM profiles WHERE session_id=? AND name=? AND id!=?",(s["id"],name,pid)).fetchone():
+                fail(409,"profile_name_taken","Another fictional profile already uses that alias.")
+            c.execute("UPDATE profiles SET name=?,color=? WHERE session_id=? AND id=?",(name,color,s["id"],pid))
+            return self.me_data(c,s)
+    def recommendations(self,token):
+        """Transparent genre affinity from this demo profile's actual activity; no AI."""
+        with self.connect() as c:
+            c.execute("BEGIN");s=self.auth(c,token);args=(s["id"],s["active_profile"])
+            weights={}
+            for r in c.execute("SELECT t.genre FROM titles t JOIN watchlist w ON t.id=w.title_id WHERE w.session_id=? AND w.profile_id=?",args):
+                weights[r["genre"]]=weights.get(r["genre"],0)+2
+            for r in c.execute("SELECT t.genre,p.completed FROM titles t JOIN progress p ON t.id=p.title_id WHERE p.session_id=? AND p.profile_id=? AND p.position_ms>0",args):
+                weights[r["genre"]]=weights.get(r["genre"],0)+(2 if r["completed"] else 1)
+            candidates=c.execute("""SELECT t.* FROM titles t WHERE t.id NOT IN
+                (SELECT title_id FROM progress WHERE session_id=? AND profile_id=? AND completed=1)
+                ORDER BY featured DESC,year DESC,title""",args).fetchall()
+            matching=[r for r in candidates if weights.get(r["genre"],0)>0]
+            matching.sort(key=lambda r:(-weights[r["genre"]],-r["year"],r["title"]))
+            chosen=matching[:6] if matching else candidates[:6]
+            result={"personalized":bool(matching),"reason":"Based on genres in your actual saved and viewed demo studies." if matching else "Editorial selection: no matching activity yet.",
+                    "genres":sorted({r["genre"] for r in matching[:6]}),"titles":[self.present(c,s,r) for r in chosen]}
+            c.commit();return result
     def title_row(self,c,tid):
         if not isinstance(tid,str) or not re.fullmatch(r"[a-z0-9-]{1,60}",tid):fail(404,"title","Title not found.")
         row=c.execute("SELECT * FROM titles WHERE id=?",(tid,)).fetchone()

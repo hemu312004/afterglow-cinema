@@ -126,6 +126,12 @@ class Handler(BaseHTTPRequestHandler):
                 if not set(q)<={"q","genre"} or any(len(v)!=1 for v in q.values()):fail(400,"query","Unknown or duplicate filter.")
                 self.reply(200,store.catalog(token,q.get("q",[""])[0],q.get("genre",[""])[0]));return
             if path=="/api/library":self.reply(200,store.library(token));return
+            if path=="/api/recommendations":self.reply(200,store.recommendations(token));return
+            if path=="/api/references":
+                store.me(token)  # references are separate from playable demo catalog
+                refs=json.loads((ROOT/"references.json").read_text())
+                refs["titles"]=[{**r,"playable":False,"playback":"unavailable in this demonstration"} for r in refs["titles"]]
+                self.reply(200,refs);return
             m=re.fullmatch(r"/api/titles/([a-z0-9-]{1,60})",path)
             if m:self.reply(200,store.detail(token,m[1]));return
         if method=="POST":
@@ -145,6 +151,10 @@ class Handler(BaseHTTPRequestHandler):
                 obj=self.body()
                 if set(obj)!={"profile_id"}:fail(422,"schema","Specify profile_id.")
                 self.reply(200,store.select_profile(token,obj["profile_id"]));return
+            if path=="/api/profiles/update":
+                obj=self.body()
+                if set(obj)!={"profile_id","name","color"}:fail(422,"schema","Specify fictional profile_id, alias and avatar color.")
+                self.reply(200,store.update_profile(token,obj["profile_id"],obj["name"],obj["color"]));return
             if path=="/api/watchlist":
                 obj=self.body()
                 if set(obj)!={"title_id","enabled","profile_id"}:fail(422,"schema","Specify title_id, enabled and profile_id.")
