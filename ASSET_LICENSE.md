@@ -1,3 +1,7 @@
+# V2.2 photographic artwork license override
+
+All 24 bundled backdrops and portrait crops in this version are licensed Pexels photographs, not the generated geometric images described below. See PHOTO_CREDITS.md for twelve source URLs, photographers and Pexels License. These photographs are not MIT-licensed. The 12 original video-only MP4 clips remain unchanged. Do not interpret the stock photos as actual film scenes.
+
 # Original asset provenance
 
 All images, story titles/loglines and MP4 clips in this project were generated specifically for this AI-assisted fictional portfolio project by the original Python implementation `generate_media.py` and FFmpeg encoding. Every video is a silent visual animation with no audio stream. The generator draws seeded geometric compositions, landscapes, abstract scenes and typographic text; it does not retrieve web art, copyrighted film recordings, logos or music.

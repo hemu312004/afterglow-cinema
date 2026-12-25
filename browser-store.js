@@ -55,5 +55,5 @@ function create(storage,load){
  return {request};
 }
 if(typeof module==='object'&&module.exports)module.exports={create};
-else global.BrowserCinema=create(global.localStorage,async path=>{const r=await fetch('./'+path);if(!r.ok)error(400,'asset','Could not load bundled catalog.');return r.json();});
+else global.BrowserCinema=create(global.localStorage,async path=>{const r=await fetch('./'+path+'?v=photo22');if(!r.ok)error(400,'asset','Could not load bundled catalog.');return r.json();});
 })(typeof window==='undefined'?globalThis:window);

@@ -1,3 +1,7 @@
+# V2.2 photographic edition
+
+Compact image-first rails, black navigation and functional Home / Shows / Movies / New & Popular / My Netflix / Browse by Languages routes. Home features 12 fictional original concepts illustrated using licensed Pexels photographs; each is concept art, not an actual film scene. Playable clips are separate original 8-second silent motion studies. The 12 real-title references are separated into Shows/Movies and metadata-only. See PHOTO_CREDITS.md and ASSET_LICENSE.md. No official logos or film posters, real streaming recordings, subscriptions or actual Netflix/Gmail accounts.
+
 # Netflix Clone — unofficial Browser edition
 
 An AI-assisted original portfolio demonstration inspired by streaming catalog interfaces. **Not affiliated with Netflix.** This is a separately-labelled browser-only edition; it has no server, login, SQLite, service account, subscription or payment. Do not enter real personal information. The full-stack local Python/SQLite version lives separately.

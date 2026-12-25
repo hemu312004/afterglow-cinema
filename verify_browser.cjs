@@ -35,7 +35,18 @@ async function real(path){return adapter.request(path);}
 (async()=>{
  await ids.login.emit('submit');await wait(()=>!ids.appScreen.hidden&&ids.shelves.innerHTML.includes('Mile 79 of Nowhere'),'real catalog loaded');
  assert.equal(ids.profileName.textContent,'Alex');console.log('PASS UI: browser workspace renders original catalog.');
- assert.ok(ids.shelves.innerHTML.includes('REFERENCE ONLY'));
+ assert.ok(!ids.shelves.innerHTML.includes('REFERENCE ONLY'));
+ assert.ok(ids.shelves.innerHTML.includes('Artwork for'));
+ clickData({mode:'shows'});await wait(()=>ids.heading.textContent==='Shows'&&ids.shelves.innerHTML.includes('Real show references'),'shows references');
+ assert.ok(!ids.shelves.innerHTML.includes('data-play'));
+ clickData({mode:'movies'});await wait(()=>ids.heading.textContent==='Movies'&&ids.shelves.innerHTML.includes('Real movie references'),'movie references');
+ clickData({mode:'new'});await wait(()=>ids.heading.textContent==='New & Popular'&&ids.shelves.innerHTML.includes('2026'),'new releases');
+ clickData({mode:'languages'});await wait(()=>ids.heading.textContent==='Browse by Languages'&&ids.shelves.innerHTML.includes('English metadata'),'languages');
+ clickData({mode:'personal'});await wait(()=>ids.heading.textContent==='My Netflix'&&!ids.personalLinks.hidden,'personal routes');
+ clickData({mode:'browse'});await wait(()=>ids.heading.textContent==='Discover'&&ids.shelves.innerHTML.includes('Mile 79 of Nowhere'),'home');
+ console.log('PASS UI: new screenshot-style functional navigation routes.');
+
+ clickData({mode:'movies'});await wait(()=>ids.heading.textContent==='Movies'&&ids.shelves.innerHTML.includes('REFERENCE ONLY'),'movie reference rail');
  clickData({reference:'ref-movie-1'});await wait(()=>ids.detailDialog.open&&ids.detailBody.innerHTML.includes('AnyMart')&&ids.detailBody.innerHTML.includes('NOT PLAYABLE'),'real title reference');
  assert.ok(!ids.detailBody.innerHTML.includes('data-play'));
  ids.closeDetail.click();
