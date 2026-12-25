@@ -10,7 +10,7 @@ class Parser(HTMLParser):
 class StaticPaths(unittest.TestCase):
     def test_project_path_assets(self):
         parser=Parser();html=(ROOT/'index.html').read_text();parser.feed(html)
-        self.assertIn('NETFLIX CLONE',html);self.assertIn('Unofficial demo',html);self.assertNotIn('AFTERGLOW CINEMA',html)
+        self.assertIn('NETFLIX CLONE',html);self.assertIn('Unofficial independent portfolio demo. Not affiliated with Netflix.',html);self.assertNotIn('AFTERGLOW CINEMA',html)
         self.assertNotIn('type="password"',html)
         paths=parser.paths[:]
         for css in ('style.css','player.css'):
@@ -25,7 +25,7 @@ class StaticPaths(unittest.TestCase):
             self.assertFalse(p.startswith(('/','http:','https:','//')),p)
             self.assertTrue((ROOT/urllib.parse.urlsplit(p).path).is_file(),p)
         self.assertIn("return window.BrowserCinema.request(path,body);",(ROOT/'app.js').read_text())
-        self.assertIn("fetch('./'+path+'?v=audit24')",(ROOT/'browser-store.js').read_text())
+        self.assertIn("fetch('./'+path+'?v=final25')",(ROOT/'browser-store.js').read_text())
         class Handler(http.server.SimpleHTTPRequestHandler):
             def log_message(self,*args):pass
         with tempfile.TemporaryDirectory() as tmp:

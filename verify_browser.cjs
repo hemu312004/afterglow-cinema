@@ -63,6 +63,17 @@ async function real(path){return adapter.request(path);}
  ids.filterYear.value='2024';await ids.filterYear.emit('change');await wait(()=>ids.shelves.innerHTML.includes('A Map of Rain')&&!ids.shelves.innerHTML.includes('Last Light Express'),'actual year filter');
  await ids.clearFilters.emit('click');await wait(()=>ids.shelves.innerHTML.includes('Mile 79 of Nowhere'),'reset filters');
  console.log('PASS UI: fuzzy search, stored search history and year filtering.');
+ ids.filterKind.value='Film concept';await ids.filterKind.emit('change');await wait(()=>ids.shelves.innerHTML.includes('A Map of Rain')||ids.shelves.innerHTML.includes('The Atlas of Silence'),'film filter');
+ ids.filterYear.value='';ids.filterBatch.value='photo';await ids.filterBatch.emit('change');await wait(()=>ids.shelves.innerHTML.includes('An Ocean Between Us')&&!ids.shelves.innerHTML.includes('Mile 79 of Nowhere')&&ids.collectionLabel.textContent==='Explore original studies','combined photo batch filter');
+ assert.ok(!ids.shelves.innerHTML.includes('Mile 79 of Nowhere'));
+ await ids.clearFilters.emit('click');await wait(()=>ids.shelves.innerHTML.includes('Mile 79 of Nowhere'),'combined reset');
+ ids.filterState.value='liked';await ids.filterState.emit('change');await wait(()=>ids.shelves.innerHTML.includes('Last Light Express')&&!ids.shelves.innerHTML.includes('Mile 79 of Nowhere'),'liked activity filter');
+ ids.filterLanguage.value='ja';await ids.filterLanguage.emit('change');await wait(()=>ids.shelves.innerHTML.includes('Last Light Express'),'combined metadata language + liked filter');
+ await ids.clearFilters.emit('click');await wait(()=>ids.heading.textContent==='Discover','clear combined filters');
+ ids.search.value='2024';await ids.search.emit('input');await wait(()=>ids.shelves.innerHTML.includes('A Map of Rain')&&!ids.shelves.innerHTML.includes('Mile 79 of Nowhere'),'year search');
+ ids.search.value='';await ids.search.emit('input');await wait(()=>ids.heading.textContent==='Discover','clear year search');
+ assert.equal((await real('/api/catalog?kind=Film+concept&batch=photo')).titles.every(t=>t.format==='Film concept'&&t.media_kind==='Silent photographic motion preview'),true);
+ console.log('PASS UI: combinable format, batch, real profile activity, metadata language and year search.');
 
  ids.search.value='lighthouse';ids.search.emit('input');await wait(()=>ids.shelves.innerHTML.includes('Tides Beneath the Glass')&&!ids.shelves.innerHTML.includes('Mile 79 of Nowhere'),'search');
  ids.search.value='no-such';ids.search.emit('input');await wait(()=>ids.shelves.innerHTML.includes('No matching titles'),'empty search');
@@ -72,6 +83,15 @@ async function real(path){return adapter.request(path);}
  clickData({mode:'watchlist'});await wait(()=>ids.heading.textContent==='My List'&&ids.shelves.innerHTML.includes('Mile 79 of Nowhere'),'watchlist');
  assert.equal((await real('/api/library')).watchlist.length,1);
  console.log('PASS UI: persisted watchlist write and dedicated My List view.');
+ await ids.notificationButton.emit('click');await wait(()=>ids.notificationEvents.innerHTML.includes('Added to My List'),'persisted Activity Centre entries');
+ assert.ok((await real('/api/activity')).unread>0);
+ await ids.activityReadAll.emit('click');await wait(()=>ids.notificationCount.hidden,'marked activity read');
+ assert.equal((await real('/api/activity')).unread,0);
+ const backup=JSON.stringify(await real('/api/workspace/export'));const profileBackup=await real('/api/profile/export');assert.ok(profileBackup.profile);
+ await ids.importWorkspace.emit('change',{target:{files:[{size:backup.length,text:async()=>backup}],value:'test.json'}});await wait(()=>ids.confirmDialog.open,'workspace validation and confirm');
+ await ids.confirmApply.emit('click');await wait(()=>ids.notice.textContent==='Workspace imported.','workspace restore');
+ assert.equal((await real('/api/library')).watchlist.length,1);
+ console.log('PASS UI: persistent Activity Centre read-all and confirmed local workspace import.');
  clickData({open:'mile-79'});await wait(()=>ids.detailDialog.open&&ids.detailBody.innerHTML.includes('Mile 79 of Nowhere'),'title detail');
  clickData({play:'mile-79'});await wait(()=>ids.playerDialog.open&&ids.player.src==='./assets/clips/mile-79.mp4','video source');
  ids.player.emit('loadedmetadata');ids.player.currentTime=3.4;ids.player.emit('timeupdate');

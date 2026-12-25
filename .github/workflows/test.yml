@@ -12,5 +12,5 @@ jobs:
         with:
           python-version: '3.11'
       - run: node --check app.js && node --check discovery.js && node --check browser-store.js && node --check player.js
-      - run: node test_discovery.cjs && node tests/test-player.cjs && node test_migration.cjs && node verify_browser.cjs
+      - run: node test_discovery.cjs && node tests/test-player.cjs && node tests/test-player-race.cjs app.js public && node test_migration.cjs && node test_storage_audit.cjs && node verify_browser.cjs
       - run: python -m unittest -v test_static_paths

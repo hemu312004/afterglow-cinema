@@ -125,7 +125,7 @@ function mount(video,options={}){
  on(document,"fullscreenchange",update);on(video,"enterpictureinpicture",update);on(video,"leavepictureinpicture",update);
  if(video.textTracks&&typeof video.textTracks.addEventListener==="function"){on(video.textTracks,"addtrack",refreshCaptions);on(video.textTracks,"removetrack",refreshCaptions)}
  setContext({});
- return {setContext,seekTo,toggle,refresh:update,destroy(){destroyed=true;clearCountdown();listeners.forEach(([target,type,fn])=>target.removeEventListener(type,fn));tracked.forEach(t=>t.remove());wrapper.parentNode.insertBefore(video,wrapper);wrapper.remove();video.controls=true;}};
+ return {setContext,seekTo,toggle,refresh:update,cancelCountdown:clearCountdown,destroy(){destroyed=true;clearCountdown();listeners.forEach(([target,type,fn])=>target.removeEventListener(type,fn));tracked.forEach(t=>t.remove());wrapper.parentNode.insertBefore(video,wrapper);wrapper.remove();video.controls=true;}};
 }
 const api={mount,clamp,formatTime,validRange,episodeNeighbours};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.AfterglowPlayer=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
