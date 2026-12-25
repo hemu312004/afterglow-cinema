@@ -65,6 +65,12 @@ async function real(path){const r=await wrappedFetch(path);assert.equal(r.status
  assert.equal((await real('/api/library')).completed.length,1);
  await ids.closePlayer.emit('click');await wait(()=>!ids.playerDialog.open,'close completed');
  const profileState=await real('/api/me');
+ clickData({addProfile:'true'});await wait(()=>ids.editProfileDialog.open,'add profile');
+ ids.editProfileName.value='Nova';ids.editProfileColor.value='violet';await ids.editProfileForm.emit('submit');
+ await wait(()=>ids.profileChooser.innerHTML.includes('Nova')&&!ids.profileChooser.innerHTML.includes('Add Profile'),'fifth profile created');
+ assert.equal((await real('/api/me')).profiles.length,5);
+ console.log('PASS UI: Add Profile creates a fifth session-scoped fictional profile.');
+ 
  clickData({editProfile:String(profileState.active_profile)});await wait(()=>ids.editProfileDialog.open,'edit profile');
  ids.editProfileName.value='Sky';ids.editProfileColor.value='red';await ids.editProfileForm.emit('submit');
  await wait(()=>ids.profileName.textContent==='Sky','profile update');

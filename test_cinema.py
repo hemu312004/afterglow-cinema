@@ -37,6 +37,20 @@ class Tests(unittest.TestCase):
         self.assertIn("HttpOnly",cookie);self.assertIn("SameSite=Strict",cookie)
         self.assertNotIn(DEMO_PASSWORD,cookie)
         return cookie.split(";",1)[0],res
+    def test_create_fifth_profile_and_isolation(self):
+        c,p=self.login();other,other_state=self.login()
+        self.assertEqual(p["max_profiles"],5)
+        self.assertEqual(self.request("POST","/api/profiles/create",{"name":"real@example.com","color":"blue"},c)[0],422)
+        self.assertEqual(self.request("POST","/api/profiles/create",{"name":"Alex","color":"blue"},c)[0],409)
+        code,created,_=self.request("POST","/api/profiles/create",{"name":"Nova","color":"violet"},c)
+        self.assertEqual(code,201);self.assertEqual(len(created["profiles"]),5)
+        self.assertEqual(created["active_profile"],p["active_profile"])
+        pid=created["profiles"][-1]["id"]
+        self.assertEqual(self.request("POST","/api/profiles/create",{"name":"Sky","color":"red"},c)[0],409)
+        self.assertEqual(self.request("POST","/api/profiles/select",{"profile_id":pid},other)[0],404)
+        self.assertEqual(len(self.request("GET","/api/me",cookie=other)[1]["profiles"]),4)
+        self.assertEqual(self.request("POST","/api/profiles/select",{"profile_id":pid},c)[0],200)
+        self.assertEqual(self.request("GET","/api/library",cookie=c)[1]["watchlist"],[])
     def test_root_assets_and_auth_required(self):
         code,data,h=self.request("GET","/");self.assertEqual(code,200);self.assertIn(b"NETFLIX CLONE",data)
         self.assertIn("media-src 'self'",h["Content-Security-Policy"])
@@ -46,7 +60,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(self.request("GET","/assets/clips/mile-79.mp4")[0],401)
     def test_hashed_demo_login_and_wrong_password(self):
         self.assertEqual(self.request("POST","/api/login",{"username":"viewer","password":"wrong"})[0],401)
-        c,p=self.login();self.assertEqual(p["username"],DEMO_USER);self.assertEqual(len(p["profiles"]),3);self.assertEqual(self.request("GET","/api/me",cookie=c)[0],200)
+        c,p=self.login();self.assertEqual(p["username"],DEMO_USER);self.assertEqual(len(p["profiles"]),4);self.assertEqual(self.request("GET","/api/me",cookie=c)[0],200)
         with sqlite3.connect(self.db) as conn:
             salt,digest=conn.execute("SELECT salt,password_hash FROM credentials").fetchone()
             sid=conn.execute("SELECT id FROM sessions").fetchone()[0]

@@ -61,3 +61,9 @@ Managed browser V2 smoke test:
 - Actual native player loaded original MP4 with readyState 4 and duration 8s. Closing mid-clip showed Continue Watching at 81%; Resume sought to approximately 6.67s in the real video element. Logout returned to clearly marked fictional demo login.
 - Final homepage and actual player visually inspected in desktop managed browser. No public deployment performed. Preview stopped.
 - The resting card now also has an always-visible red progress bar overlay, while hover still reveals explicit controls. This final markup adjustment is covered by the automated DOM suite; the existing live hover and progress path was browser-smoked prior to that small change. Mobile viewport and formal accessibility audits remain unverified.
+
+## V2.1 isolated profile chooser follow-up
+- 13 suites passed (11 real HTTP/SQLite, actual frontend DOM contract, FFmpeg decode).
+- New fifth-profile creation endpoint uses a transaction, preset alias/color validation, uniqueness and cap; HTTP test verified invalid alias (422), duplicate/limit (409), cross-session ID rejection (404), preservation of active profile and fresh profile history.
+- DOM test verifies Add Profile updates the chooser to five tiles, removes Add control and leaves prior profile activity isolated; existing edit, select, login/logout, play/resume and recommendations remain green.
+- Updated original gradient profile chooser desktop/mobile layout is a reference-inspired original UI. V2 browser playback results above describe V2; separate V2.1 browser visual QA not yet performed.

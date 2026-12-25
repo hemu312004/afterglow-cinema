@@ -52,8 +52,8 @@ CREATE TABLE IF NOT EXISTS progress (
  PRIMARY KEY(session_id,profile_id,title_id),
  FOREIGN KEY(session_id,profile_id) REFERENCES profiles(session_id,id) ON DELETE CASCADE);
 """
-ALLOWED_PROFILE_COLORS={"violet","cyan","amber","red","blue","green"}
-ALLOWED_PROFILE_NAMES={"Alex","Riley","Guest","Avery","Sky","Nova","Quinn","River","Morgan","Jordan","Sam"}
+ALLOWED_PROFILE_COLORS={"violet","cyan","amber","red","blue","green","rainbow"}
+ALLOWED_PROFILE_NAMES={"Alex","Riley","Guest","Avery","Sky","Nova","Quinn","River","Morgan","Jordan","Sam","Junior"}
 class Store:
     def __init__(self,path,clock=time.time):
         self.path=str(path);self.clock=clock
@@ -87,7 +87,7 @@ class Store:
         return row
     def me_data(self,c,session):
         profiles=[dict(r) for r in c.execute("SELECT id,name,color FROM profiles WHERE session_id=? ORDER BY id",(session["id"],))]
-        return {"username":session["username"],"profiles":profiles,"active_profile":session["active_profile"],"expires":session["expires"],"demo":True,"alias_options":sorted(ALLOWED_PROFILE_NAMES),"avatar_colors":sorted(ALLOWED_PROFILE_COLORS)}
+        return {"username":session["username"],"profiles":profiles,"active_profile":session["active_profile"],"expires":session["expires"],"demo":True,"alias_options":sorted(ALLOWED_PROFILE_NAMES),"avatar_colors":sorted(ALLOWED_PROFILE_COLORS),"max_profiles":5}
     def login(self,username,password):
         if not isinstance(username,str) or not isinstance(password,str) or len(username)>64 or len(password)>128:
             fail(400,"credentials","Enter the provided fictional demo credentials.")
@@ -104,7 +104,7 @@ class Store:
                 fail(429,"session_limit","Local demo session limit reached. Log out of unused sessions.")
             c.execute("INSERT INTO sessions(id,username,created,expires,active_profile) VALUES(?,?,?,?,NULL)",(sid,username,now,now+SESSION_TTL))
             ids=[]
-            for name,color in [("Alex","violet"),("Riley","cyan"),("Guest","amber")]:
+            for name,color in [("Alex","blue"),("Riley","amber"),("Guest","red"),("Junior","rainbow")]:
                 ids.append(c.execute("INSERT INTO profiles(session_id,name,color) VALUES(?,?,?)",(sid,name,color)).lastrowid)
             c.execute("UPDATE sessions SET active_profile=? WHERE id=?",(ids[0],sid))
             return token,self.me_data(c,c.execute("SELECT * FROM sessions WHERE id=?",(sid,)).fetchone())
@@ -120,6 +120,19 @@ class Store:
             if not c.execute("SELECT 1 FROM profiles WHERE id=? AND session_id=?",(pid,s["id"])).fetchone():fail(404,"profile","Profile not found in this session.")
             c.execute("UPDATE sessions SET active_profile=? WHERE id=?",(pid,s["id"]))
             return self.me_data(c,c.execute("SELECT * FROM sessions WHERE id=?",(s["id"],)).fetchone())
+    def create_profile(self,token,name,color):
+        if not isinstance(name,str) or name not in ALLOWED_PROFILE_NAMES:
+            fail(422,"profile_alias","Choose one fictional demo alias.")
+        if not isinstance(color,str) or color not in ALLOWED_PROFILE_COLORS:
+            fail(422,"profile_color","Choose an available fictional avatar color.")
+        with self.tx() as c:
+            session=self.auth(c,token);sid=session["id"]
+            if c.execute("SELECT 1 FROM profiles WHERE session_id=? AND name=?",(sid,name)).fetchone():
+                fail(409,"profile_name_taken","Another fictional profile already uses that alias.")
+            if c.execute("SELECT COUNT(*) FROM profiles WHERE session_id=?",(sid,)).fetchone()[0]>=5:
+                fail(409,"profile_limit","Five fictional profiles is the maximum.")
+            c.execute("INSERT INTO profiles(session_id,name,color) VALUES(?,?,?)",(sid,name,color))
+            return self.me_data(c,session)
     def update_profile(self,token,pid,name,color):
         if type(pid) is not int or pid<1 or not isinstance(name,str) or name not in ALLOWED_PROFILE_NAMES:
             fail(422,"profile_alias","Choose one fictional demo alias.")

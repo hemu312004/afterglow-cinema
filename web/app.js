@@ -2,7 +2,7 @@
 (() => {
 const $=id=>document.getElementById(id),e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const asset=p=>'/assets/'+String(p).split('/').map(encodeURIComponent).join('/');
-let me=null,mode='browse',genre='',query='',gen=0,detailGen=0,searchTimer=null,currentDetail=null,playing=null,saveChain=Promise.resolve(),lastSaved=-1,playerDone=false,closingPlayer=false,introTimer=null,editingProfile=null;
+let me=null,mode='browse',genre='',query='',gen=0,detailGen=0,searchTimer=null,currentDetail=null,playing=null,saveChain=Promise.resolve(),lastSaved=-1,playerDone=false,closingPlayer=false,introTimer=null,editingProfile=null,managingProfiles=false;
 const all=new Map();let refs=null;
 function notice(text='',err=false){const n=$('notice');n.hidden=!text;n.textContent=text;n.classList.toggle('error',err);}
 function loginError(text=''){$('loginError').hidden=!text;$('loginError').textContent=text;}
@@ -17,7 +17,7 @@ function signedOut(){
  gen++;detailGen++;me=null;all.clear();mode='browse';query='';genre='';$('search').value='';$('appScreen').hidden=true;$('loginScreen').hidden=false;currentDetail=null;
  if($('detailDialog').open)$('detailDialog').close();
  if($('profileDialog').open)$('profileDialog').close();
- if($('introDialog').open)$('introDialog').close();if($('editProfileDialog').open)$('editProfileDialog').close();clearTimeout(introTimer);introTimer=null;editingProfile=null;
+ if($('introDialog').open)$('introDialog').close();if($('editProfileDialog').open)$('editProfileDialog').close();clearTimeout(introTimer);introTimer=null;editingProfile=null;managingProfiles=false;
  if($('playerDialog').open)$('playerDialog').close();
  playing=null;playerDone=false;lastSaved=-1;video.pause();video.removeAttribute('src');video.load();
 }
@@ -40,14 +40,20 @@ function playIntro(){
 }
 function showProfileChooser(){
  if(!me)return;
- $('profileChooser').innerHTML=me.profiles.map(p=>'<div class="profile-choice-wrap"><button class="profile-choice '+(p.id===me.active_profile?'selected':'')+'" data-profile="'+p.id+'"><span class="avatar '+e(p.color)+'">'+e(p.name[0])+'</span>'+e(p.name)+'</button><button class="edit-profile" data-edit-profile="'+p.id+'" aria-label="Edit '+e(p.name)+' profile">Edit</button></div>').join('');
+ $('chooserHeading').textContent=managingProfiles?'Manage profiles':'Who’s watching?';
+ $('manageProfiles').textContent=managingProfiles?'Done':'Manage Profiles';
+ $('profileChooser').innerHTML=me.profiles.map(p=>'<button class="profile-choice" '+(managingProfiles?'data-edit-profile':'data-profile')+'="'+p.id+'" aria-label="'+(managingProfiles?'Edit ':'Select ')+e(p.name)+' profile"><span class="chooser-avatar '+e(p.color)+'"><span class="smile-eyes"></span><span class="smile-mouth"></span>'+(p.name==='Junior'?'<span class="junior-badge">JUNIOR</span>':'')+(managingProfiles?'<span class="edit-indicator" aria-hidden="true">✎</span>':'')+'</span><span>'+e(p.name)+'</span></button>').join('')+(me.profiles.length<me.max_profiles?'<button class="profile-choice" data-add-profile="true" aria-label="Add Profile"><span class="chooser-avatar add-avatar">+</span><span>Add Profile</span></button>':'');
  if(!$('profileDialog').open)$('profileDialog').showModal();
 }
 function openProfileEdit(id){
- const p=me?.profiles.find(x=>x.id===id);if(!p)return;
+ const p=id==='new'?null:me?.profiles.find(x=>x.id===id);if(id!=='new'&&!p)return;
+ if(id==='new'&&me.profiles.length>=me.max_profiles)return;
  editingProfile=id;
- $('editProfileName').innerHTML=me.alias_options.map(x=>'<option value="'+e(x)+'" '+(x===p.name?'selected':'')+'>'+e(x)+'</option>').join('');
- $('editProfileColor').innerHTML=me.avatar_colors.map(x=>'<option value="'+e(x)+'" '+(x===p.color?'selected':'')+'>'+e(x)+'</option>').join('');
+ const aliases=me.alias_options.filter(x=>x===p?.name||!me.profiles.some(y=>y.name===x));
+ $('editProfileTitle').textContent=p?'Edit fictional profile':'Add fictional profile';
+ $('saveProfileButton').textContent=p?'Save profile':'Create profile';
+ $('editProfileName').innerHTML=aliases.map(x=>'<option value="'+e(x)+'" '+(x===p?.name?'selected':'')+'>'+e(x)+'</option>').join('');
+ $('editProfileColor').innerHTML=me.avatar_colors.map(x=>'<option value="'+e(x)+'" '+(x===p?.color?'selected':'')+'>'+e(x)+'</option>').join('');
  $('editProfileError').hidden=true;
  if($('profileDialog').open)$('profileDialog').close();
  $('editProfileDialog').showModal();
@@ -212,15 +218,17 @@ document.addEventListener('click',ev=>{
  else if(b.dataset.mode)selectMode(b.dataset.mode);
  else if(b.dataset.scroll){const shell=b.closest('.rail-shell'),rail=shell?.querySelector('.rail');if(rail){rail.scrollBy({left:(b.dataset.scroll==='right'?1:-1)*Math.max(1,rail.clientWidth*.78),behavior:'smooth'});afterRails();}}
  else if(b.dataset.genre!==undefined){genre=b.dataset.genre;refresh();}
+ else if(b.dataset.addProfile)openProfileEdit("new");
  else if(b.dataset.editProfile)openProfileEdit(Number(b.dataset.editProfile));
- else if(b.dataset.profile){setMenu(false);if($('profileDialog').open)$('profileDialog').close();(async()=>{try{if(playing)await closePlayer();const oldId=me.active_profile;me=await api('/api/profiles/select',{profile_id:Number(b.dataset.profile)});all.clear();setProfiles();if(oldId!==me.active_profile)notice('Switched to '+active().name+' profile.');await refresh();}catch(err){handleError(err);}})();}
+ else if(b.dataset.profile){managingProfiles=false;setMenu(false);if($('profileDialog').open)$('profileDialog').close();(async()=>{try{if(playing)await closePlayer();const oldId=me.active_profile;me=await api('/api/profiles/select',{profile_id:Number(b.dataset.profile)});all.clear();setProfiles();if(oldId!==me.active_profile)notice('Switched to '+active().name+' profile.');await refresh();}catch(err){handleError(err);}})();}
 });
 $('profileButton').addEventListener('click',()=>setMenu($('profileMenu').hidden));
-$('chooseProfiles').addEventListener('click',()=>{setMenu(false);showProfileChooser();});
+$('chooseProfiles').addEventListener('click',()=>{managingProfiles=false;setMenu(false);showProfileChooser();});
+$('manageProfiles').addEventListener('click',()=>{managingProfiles=!managingProfiles;showProfileChooser();});
 $('cancelProfiles').addEventListener('click',()=>{if($('profileDialog').open)$('profileDialog').close();});
 $('editProfileForm').addEventListener('submit',async ev=>{
  ev.preventDefault();if(editingProfile===null)return;
- try{me=await api('/api/profiles/update',{profile_id:editingProfile,name:$('editProfileName').value,color:$('editProfileColor').value});setProfiles();notice('Fictional profile updated.');closeProfileEdit();refresh();}
+ try{const fields={name:$('editProfileName').value,color:$('editProfileColor').value};const adding=editingProfile==='new';me=adding?await api('/api/profiles/create',fields):await api('/api/profiles/update',{profile_id:editingProfile,...fields});setProfiles();notice(adding?'Fictional profile created.':'Fictional profile updated.');closeProfileEdit();refresh();}
  catch(err){$('editProfileError').textContent=err.message;$('editProfileError').hidden=false;}
 });
 $('cancelProfileEdit').addEventListener('click',closeProfileEdit);

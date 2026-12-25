@@ -151,6 +151,10 @@ class Handler(BaseHTTPRequestHandler):
                 obj=self.body()
                 if set(obj)!={"profile_id"}:fail(422,"schema","Specify profile_id.")
                 self.reply(200,store.select_profile(token,obj["profile_id"]));return
+            if path=="/api/profiles/create":
+                obj=self.body()
+                if set(obj)!={"name","color"}:fail(422,"schema","Specify fictional alias and avatar color.")
+                self.reply(201,store.create_profile(token,obj["name"],obj["color"]));return
             if path=="/api/profiles/update":
                 obj=self.body()
                 if set(obj)!={"profile_id","name","color"}:fail(422,"schema","Specify fictional profile_id, alias and avatar color.")

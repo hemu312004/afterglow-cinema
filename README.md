@@ -140,3 +140,6 @@ Design inspiration: Netflix's public product announcement describing visible Sea
 Factual real-title reference snapshot checked 25 Dec 2026: Netflix Tudum Japan Top 10 movies (https://www.netflix.com/tudum/top10/japan) and shows (https://www.netflix.com/tudum/top10/japan/tv/2026-12-20), chart week Dec 14–20, 2026. Twelve top-six movie/show names and ranks are separately listed as **reference only**. The movie source URL is rolling; the saved snapshot is explicitly dated. No assets or recordings were retrieved from those pages. No recommendation or playback metrics are invented.
 
 Use only the demo account provided. This unofficial recreation is a distinct portfolio project, not a Netflix client or login form, and contains no subscription, payment, account signup or real streaming service. A separate browser-local static edition, if built, must be clearly distinguished from this server-backed edition.
+
+## V2.1 profile chooser
+A full-screen original smiling-avatar chooser starts with four fictional profiles and supports one additional profile. Manage Profiles editing and creation persist in the isolated SQLite session; aliases are preset and a transaction enforces the five-profile maximum. No real identity input.
